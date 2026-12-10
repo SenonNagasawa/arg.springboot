@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SECURE CHAT</title>
+  <meta name="theme-color" content="#090d16" />
+  <link rel="manifest" th:href="@{/manifest.webmanifest}" href="/manifest.webmanifest" />
+  <link rel="icon" th:href="@{/icons/icon-192.png}" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" th:href="@{/icons/icon-192.png}" href="/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="OC-ARG" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <link rel="stylesheet" th:href="@{/css/chat.css}" href="/css/chat.css" />
+</head>
+<body>
+
+  <!-- 上部バー -->
+  <header class="topbar">
+    <div class="topbar-title">
+      <span class="live-dot"></span>
+      <span class="mono">OC-ARG // SECURE NETWORK</span>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       1. 参加者スマホ用チャットUI
+  ========================================================== -->
+  <main id="view-chat" class="chat">
+
+    <!-- ステータスバー -->
+    <div class="status-bar">
+      <div class="status-left">
+        <span id="mission-phase" class="phase">Phase 1: 潜入捜査中</span>
+      </div>
+      <button class="reset-link" onclick="resetChat()">履歴リセット</button>
+    </div>
+
+    <!-- チャットログ表示エリア -->
+    <div id="chat-messages" class="chat-messages">
+      <!-- chat.js でメッセージが挿入されます -->
+    </div>
+
+    <!-- 入力フォーム -->
+    <form id="chat-form" class="chat-form" onsubmit="handleChatSubmit(event)">
+      <input id="chat-input" type="text" autocomplete="off" placeholder="解読した場所名やコマンドを入力..." />
+      <button type="submit">送信</button>
+    </form>
+  </main>
+
+  <script th:src="@{/js/chat.js}" src="/js/chat.js"></script>
+</body>
+</html>
