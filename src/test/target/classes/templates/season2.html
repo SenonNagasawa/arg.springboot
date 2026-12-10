@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SECURE COMM // SEASON 2 - TRUTH</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" th:href="@{/css/style2.css}" href="/css/style2.css" />
+</head>
+<body class="cyber-grid min-h-screen flex flex-col">
+
+  <!-- 上部ヘッダー -->
+  <header class="bg-slate-950/90 border-b border-slate-800 px-4 py-2.5 flex items-center justify-between sticky top-0 z-40 backdrop-blur">
+    <div class="flex items-center gap-2">
+      <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+      <span class="font-mono-tech text-xs md:text-sm font-bold tracking-wider text-slate-200">
+        OC-ARG // SEASON 2 : INTERROGATION
+      </span>
+    </div>
+    <span class="px-2 py-0.5 rounded bg-red-950/80 border border-red-800 text-red-400 font-mono-tech text-[10px]">
+      TARGET: FROZEN
+    </span>
+  </header>
+
+  <!-- メインチャットコンテナ -->
+  <main class="flex-1 flex flex-col max-w-lg w-full mx-auto bg-slate-900/85 border-x border-slate-800 shadow-2xl">
+    
+    <!-- ステータスバー -->
+    <div class="bg-slate-950/70 px-4 py-2 border-b border-slate-800 flex items-center justify-between text-xs text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-400 border border-cyan-800/60 font-mono-tech text-[10px]">
+          TRACE MODE
+        </span>
+        <span id="mission-phase" class="font-medium text-slate-300">Phase 0: 追及開始</span>
+      </div>
+      <button onclick="resetSeason2()" class="text-[11px] text-slate-500 hover:text-red-400 underline">
+        最初からやり直す
+      </button>
+    </div>
+
+    <!-- チャットログ表示エリア -->
+    <div id="chat-messages" class="flex-1 p-4 space-y-4 overflow-y-auto max-h-[calc(100vh-195px)]">
+      <!-- season2.js でメッセージが挿入されます -->
+    </div>
+
+    <!-- クイックヒントアコーディオン -->
+    <div class="bg-slate-950/90 border-t border-slate-800 px-4 py-1.5">
+      <details class="text-xs text-slate-400">
+        <summary class="cursor-pointer hover:text-cyan-400 py-1 font-medium select-none">
+          💡 調査メモ（行き詰まったときのヒント）
+        </summary>
+        <div id="hint-text" class="py-2 space-y-1 text-[11px] text-slate-300 border-t border-slate-800/80 mt-1">
+          まずは下のボタンから依頼人にメッセージを送信して追及を始めよう。
+        </div>
+      </details>
+    </div>
+
+    <!-- アクションエリア（選択肢ボタン または テキスト入力フォーム） -->
+    <div id="action-area" class="p-3 bg-slate-950 border-t border-slate-800">
+      <!-- 選択肢ボタン用コンテナ -->
+      <div id="choice-container" class="flex flex-col gap-2"></div>
+
+      <!-- 謎解き回答用テキスト入力フォーム -->
+      <form id="chat-form" onsubmit="handleTextSubmit(event)" class="hidden flex gap-2">
+        <input
+          id="chat-input"
+          type="text"
+          autocomplete="off"
+          placeholder="答えを入力してください..."
+          class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+        />
+        <button
+          type="submit"
+          class="bg-cyan-600 hover:bg-cyan-500 active:bg-cyan-700 text-white font-bold px-4 py-2.5 rounded-lg text-sm transition shrink-0"
+        >
+          送信
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- 画像拡大モーダル（証拠写真・マップ確認用） -->
+  <div id="image-modal" onclick="closeImageModal()" class="hidden fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-4">
+    <div class="max-w-2xl w-full bg-slate-900 border border-slate-700 rounded-xl overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <div class="px-4 py-2 bg-slate-950 border-b border-slate-800 flex justify-between items-center">
+        <span id="modal-title" class="text-xs font-bold text-cyan-400 font-mono-tech">EVIDENCE VIEWER</span>
+        <button onclick="closeImageModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2">✕ 閉じる</button>
+      </div>
+      <div class="p-4 flex justify-center bg-slate-950">
+        <img id="modal-img" src="" alt="拡大画像" class="max-h-[70vh] w-auto object-contain rounded" />
+      </div>
+    </div>
+  </div>
+
+  <script th:src="@{/js/season2.js}" src="/js/season2.js"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SECURE COMM // SEASON 2 - TRUTH</title>
+  <link rel="stylesheet" th:href="@{/css/season2.css}" href="/css/season2.css" />
+</head>
+<body class="cyber-grid">
+
+  <!-- 上部ヘッダー -->
+  <header class="app-header">
+    <div class="header-left">
+      <span class="status-dot"></span>
+      <span class="header-title">OC-ARG // SEASON 2 : INTERROGATION</span>
+    </div>
+    <span class="target-badge">TARGET: FROZEN</span>
+  </header>
+
+  <!-- メインチャットコンテナ -->
+  <main class="chat-container">
+    
+    <!-- ステータスバー -->
+    <div class="status-bar">
+      <div class="status-left">
+        <span class="mode-badge">TRACE MODE</span>
+        <span id="mission-phase" class="mission-phase">Phase 0: 追及開始</span>
+      </div>
+      <button type="button" onclick="resetSeason2()" class="reset-btn">
+        最初からやり直す
+      </button>
+    </div>
+
+    <!-- チャットログ表示エリア -->
+    <div id="chat-messages" class="chat-messages">
+      <!-- season2.js でメッセージが挿入されます -->
+    </div>
+
+    <!-- クイックヒントアコーディオン -->
+    <div class="hint-section">
+      <details class="hint-details">
+        <summary class="hint-summary">
+          💡 調査メモ（行き詰まったときのヒント）
+        </summary>
+        <div id="hint-text" class="hint-content">
+          まずは下のボタンから依頼人にメッセージを送信して追及を始めよう。
+        </div>
+      </details>
+    </div>
+
+    <!-- アクションエリア（選択肢ボタン または テキスト入力フォーム） -->
+    <div id="action-area" class="action-area">
+      <!-- 選択肢ボタン用コンテナ -->
+      <div id="choice-container" class="choice-container"></div>
+
+      <!-- 謎解き回答用テキスト入力フォーム -->
+      <form id="chat-form" onsubmit="handleTextSubmit(event)" class="chat-form hidden">
+        <input
+          id="chat-input"
+          type="text"
+          autocomplete="off"
+          placeholder="答えを入力してください..."
+          class="chat-input"
+        />
+        <button type="submit" class="submit-btn">
+          送信
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- 画像拡大モーダル（証拠写真・マップ確認用） -->
+  <div id="image-modal" onclick="closeImageModal()" class="modal-overlay hidden">
+    <div class="modal-window" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <span id="modal-title" class="modal-title">EVIDENCE VIEWER</span>
+        <button type="button" onclick="closeImageModal()" class="modal-close-btn">✕ 閉じる</button>
+      </div>
+      <div class="modal-body">
+        <img id="modal-img" src="" alt="拡大画像" class="modal-img" />
+      </div>
+    </div>
+  </div>
+
+  <script th:src="@{/js/season2.js}" src="/js/season2.js"></script>
+</body>
+</html>
