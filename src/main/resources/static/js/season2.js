@@ -3,19 +3,24 @@
 // 例: "/images/map_past.png" など
 // ==========================================
 const EVIDENCE_IMAGES = {
-  mapPast: createDummyImage("【過去】旧スクールマップ", "本館 / 2号館 / 3号館", "#1e3a8a"),
-  mapNow: createDummyImage("【現在】最新スクールマップ", "本館 / 2号館 / 3号館", "#065f46"),
-  camMain: createDummyImage("本館 防犯カメラ (17:00)",  "#334155"),
-  camBldg2: createDummyImage("2号館 防犯カメラ (17:00)",  "#334155"),
-  camBldg3: createDummyImage("3号館 防犯カメラ (17:00)",  "#334155"),
-  camBldg4: createDummyImage("4号館 防犯カメラ (17:00?)",  "#7f1d1d")
+  mapPast: "images/kako.png",
+  mapNow: "images/genzai.png",
+  camMain: "/images/honnkan.png",
+  camBldg2:"/images/nigoukan.png",
+  camBldg3: createDummyImage("3号館 防犯カメラ", "天気・周辺の様子", "#334155", "17:00"),
+  camBldg4: createDummyImage("4号館 防犯カメラ", "天気・周辺の様子", "#7f1d1d", "17:00")
 };
 
 // 仮画像（SVGデータURL）生成関数
-function createDummyImage(title, subtitle, bgColor) {
+function createDummyImage(title, subtitle, bgColor, timestamp = "") {
+  const timeStampSvg = timestamp
+    ? `<text x="565" y="42" fill="#f8fafc" font-family="monospace" font-size="18" font-weight="bold" text-anchor="end">${timestamp}</text>`
+    : "";
+
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360">
     <rect width="100%" height="100%" fill="${bgColor}"/>
     <rect x="16" y="16" width="568" height="328" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+    ${timeStampSvg}
     <text x="50%" y="45%" fill="#ffffff" font-family="sans-serif" font-size="24" font-weight="bold" text-anchor="middle">${title}</text>
     <text x="50%" y="58%" fill="#cbd5e1" font-family="sans-serif" font-size="16" text-anchor="middle">${subtitle}</text>
     <text x="50%" y="85%" fill="#94a3b8" font-family="monospace" font-size="12" text-anchor="middle">[PLACEHOLDER IMAGE - CLICK TO ZOOM]</text>
@@ -26,11 +31,12 @@ function createDummyImage(title, subtitle, bgColor) {
 // ==========================================
 // シナリオ進行ステップ定義
 // ==========================================
-const STORAGE_KEY_S2 = "oc_arg_season2_state_v1";
+const STORAGE_KEY_S2 = "oc_arg_season2_state_v2";
 
 let state = {
   step: "START",
-  history: []
+  history: [],
+  foundReason: null // "weather" または "cafe" を記録
 };
 
 function getCurrentTimeStr() {
@@ -60,7 +66,7 @@ function loadState() {
     try {
       state = JSON.parse(saved);
     } catch (e) {
-      state = { step: "START", history: [] };
+      state = { step: "START", history: [], foundReason: null };
     }
   }
   renderChat();
@@ -70,7 +76,7 @@ function loadState() {
 function resetSeason2() {
   if (confirm("シーズン2の進行状況をリセットして最初から始めますか？")) {
     localStorage.removeItem(STORAGE_KEY_S2);
-    state = { step: "START", history: [] };
+    state = { step: "START", history: [], foundReason: null };
     renderChat();
     updateControls();
   }
@@ -102,7 +108,8 @@ function updateControls() {
           pushMessage(
             "criminal",
             "依頼人（アカウント凍結済）",
-            "……ちっ、やはり私の『本当の目的』に気づいていたか。\nお前のようなオープンキャンパス生に私の手口を見破られるとはな。\n\nだが、不正アクセスが目的だったと気づいた程度で勝った気になるなよ。お前は『なぜ私が危険を冒してまで学校のサーバーに侵入しようとしたのか』その本当の理由までは知らないだろう？");
+            "……ちっ、やはり私の『本当の目的』に気づいていたか。\nお前のようなオープンキャンパス生に私の手口を見破られるとはな。\n\nだが、不正アクセスが目的だったと気づいた程度で勝った気になるなよ。お前は『なぜ私が危険を冒してまで学校のサーバーに侵入しようとしたのか』その本当の理由までは知らないだろう？"
+          );
           state.step = "CHOICE_1";
           saveState();
           updateControls();
@@ -139,20 +146,20 @@ function updateControls() {
       addChoiceButton("いいえ", () => handleChoice3(false));
       break;
 
-    case "NAZO_2":
-      phaseLabel.textContent = "謎2：防犯カメラの改ざんを見破れ";
-      hintText.textContent = "4枚の防犯カメラ映像（17:00撮影）を比較しよう。天候や近くのカフェの電気に矛盾がある建物はどれ？（例：〇号館）";
+    case "NAZO_2_1":
+      phaseLabel.textContent = "謎2：防犯カメラの矛盾（1つ目）";
+      hintText.textContent = "4枚の防犯カメラ映像（右上の時刻も確認！）を見比べて、4号館の映像にある矛盾点をまず1つ入力しよう。";
       choiceContainer.classList.add("hidden");
       chatForm.classList.remove("hidden");
-      chatInput.placeholder = "改ざんされている建物名を入力（例：〇号館）...";
+      chatInput.placeholder = "1つ目の矛盾点を入力...";
       break;
 
-    case "NAZO_2_REASON":
-      phaseLabel.textContent = "謎2-2：矛盾の証拠を突きつけろ";
-      hintText.textContent = "4号館の映像（17時）がおかしい理由を2つのキーワード（天気・カフェ）から1つ入力しよう（例：雨、電気が消えている など）";
+    case "NAZO_2_2":
+      phaseLabel.textContent = "謎2：防犯カメラの矛盾（2つ目）";
+      hintText.textContent = "あと1つ！4号館の映像と他の映像を比べて、もう1つの矛盾点を入力しよう。";
       choiceContainer.classList.add("hidden");
       chatForm.classList.remove("hidden");
-      chatInput.placeholder = "おかしい点（例：雨が降っている / 店の電気）を入力...";
+      chatInput.placeholder = "2つ目の矛盾点を入力...";
       break;
 
     case "COMPLETE":
@@ -234,21 +241,21 @@ function handleChoice3(isYes) {
 
   setTimeout(() => {
     const reaction = isYes
-      ? "そうだ。かつて私は4号館の担当職員だった。ある寒い日、教室の電気ストーブを消し忘れて帰宅してしまい、4号館を全焼させる火事を起こしてしまったのさ。"
+      ? "かつて私は4号館の担当職員だった。冬のある日、教室の電気ストーブを消し忘れて帰宅してしまい、4号館を全焼させる火事を起こしてしまったのさ。"
       : "興味がなくても聞くんだな。かつて私は4号館の担当職員だったが、教室の電気ストーブを消し忘れて帰宅し、4号館を全焼させる火事を起こしてしまった。";
 
     pushMessage(
       "criminal",
       "依頼人(KURODA)",
-      `${reaction}\n\n私は責任を逃れるため、自分が退勤した時刻をごまかそうと「4号館の出入口防犯カメラの映像時刻」を改ざんした。完璧なアリバイ工作だったはずだ……。\n\nだが、当時の先生たちは同じ時間帯（17:00）に撮影された4つの建物の防犯カメラ映像を並べて比較し、私の改ざんを見破って私を懲戒解雇にした！\n\n【謎2】今からその4枚の防犯カメラ映像を送る。お前にも見破れるか？ 映像が改ざんされている建物名を答えろ！`,
+      `${reaction}\n\n私は責任を逃れるため、自分が退勤した時刻をごまかそうと「4号館の出入口防犯カメラの映像時刻」を改ざんした。完璧なアリバイ工作だったはずだ……。\n\nだが、当時の先生たちは同じ時刻に撮影された4つの建物の防犯カメラ映像を並べて比較し、私の改ざんを見破って私を懲戒解雇にした！\n\n【謎2】今からその4枚の防犯カメラ映像を送る。その4枚の防犯カメラの映像には「矛盾点」が2つある。まずは1つ目の矛盾点を答えてみろ！`,
       [
-        { title: "本館 カメラ (17:00)", url: EVIDENCE_IMAGES.camMain },
-        { title: "2号館 カメラ (17:00)", url: EVIDENCE_IMAGES.camBldg2 },
-        { title: "3号館 カメラ (17:00)", url: EVIDENCE_IMAGES.camBldg3 },
-        { title: "4号館 カメラ (17:00)", url: EVIDENCE_IMAGES.camBldg4 }
+        { title: "本館 防犯カメラ", url: EVIDENCE_IMAGES.camMain },
+        { title: "2号館 防犯カメラ", url: EVIDENCE_IMAGES.camBldg2 },
+        { title: "3号館 防犯カメラ", url: EVIDENCE_IMAGES.camBldg3 },
+        { title: "4号館 防犯カメラ", url: EVIDENCE_IMAGES.camBldg4 }
       ]
     );
-    state.step = "NAZO_2";
+    state.step = "NAZO_2_1";
     saveState();
     updateControls();
   }, 750);
@@ -288,39 +295,73 @@ function handleTextSubmit(e) {
         );
       }
     }
-    else if (state.step === "NAZO_2") {
-      if (["4号館", "四号館", "4", "4ごうかん", "よんごうかん"].includes(normalized)) {
-        pushMessage(
-          "criminal",
-          "依頼人(KURODA)",
-          "ちっ、やはり「4号館」の映像だと見抜いたか。\nでは、4号館の映像はすべて「17:00」と表示されているのに、なぜ時刻を改ざんしているとバレた？\n他の3枚の映像や周辺の状況と比べて、4号館の映像にある「矛盾（おかしい点）」を1つ挙げてみろ！"
-        );
-        state.step = "NAZO_2_REASON";
-      } else {
-        pushMessage(
-          "criminal",
-          "依頼人(KURODA)",
-          `「${rawText}」の映像は本物だ。4枚の写真をタップして拡大し、空の天気や周辺の様子が1枚だけおかしい建物を見つけろ。`
-        );
-      }
-    }
-    else if (state.step === "NAZO_2_REASON") {
+    else if (state.step === "NAZO_2_1") {
       const isWeatherMatch = normalized.includes("雨") || normalized.includes("天気") || normalized.includes("天候") || normalized.includes("晴れ");
       const isCafeMatch = normalized.includes("電気") || normalized.includes("カフェ") || normalized.includes("店") || normalized.includes("消灯") || normalized.includes("明かり") || normalized.includes("営業時間");
 
-      if (isWeatherMatch || isCafeMatch) {
+      if (isWeatherMatch && isCafeMatch) {
+        // 一度に2つとも書かれた場合でも、1つずつ確認する流れを維持するか、ここでクリアにするか選べます。
+        // 今回は「1つ目を答えられたら2つ目を答える」仕様に合わせて片方ずつ受理します。
+        state.foundReason = "weather";
         pushMessage(
           "criminal",
           "依頼人(KURODA)",
-          "……ぐっ、その通りだ！\n事件当日の17時は「晴れ」で、近くの昼営業のカフェもまだ「電気がついている時間」だった。私が実際に4号館を出た20時は「雨」が降り、カフェも閉店して消灯していたのに、映像の時刻だけを17時に書き換えたせいで矛盾がバレたんだ！\n\n【すべての真相】\n懲戒解雇された後、私は「学校に冤罪を着せられてクビになった」と嘘をつき、過去の不祥事を隠して別の職場に再就職した。\nだが最近、この学校がシステム刷新に伴い『過去のアーカイブデータ（4号館火災の真の調査報告書）をデジタル化してサーバーへ移行する』という計画を知ってしまったんだ……！\n\n改ざんと解雇の事実が公になれば、今の職場も社会的立場もすべて失う。自分をクビにした学校への復讐も兼ねて、データが移行される前にサーバーへ侵入し、自分の記録をすべて抹消するつもりだった……。\n\nまさか、お前たちオープンキャンパス生にすべて暴かれるとはな……私の完全な敗北だ。"
+          "ちっ……まずは1つ目、「天気（雨と晴れの違い）」だな。\nだがそれだけじゃない。もう1つ決定的な矛盾点があるはずだ。2つ目の矛盾点を答えてみろ！"
         );
-        state.step = "COMPLETE";
+        state.step = "NAZO_2_2";
+      } else if (isWeatherMatch) {
+        state.foundReason = "weather";
+        pushMessage(
+          "criminal",
+          "依頼人(KURODA)",
+          "ちっ……そうだ、1つ目は「天気」だ。他の建物のカメラは晴れているのに、4号館の映像だけ雨が降っている。\nだが矛盾はそれだけじゃない。もう1つ決定的な矛盾があるはずだ。2つ目の矛盾点を答えてみろ！"
+        );
+        state.step = "NAZO_2_2";
+      } else if (isCafeMatch) {
+        state.foundReason = "cafe";
+        pushMessage(
+          "criminal",
+          "依頼人(KURODA)",
+          "ちっ……そうだ、1つ目は「近くのカフェの電気」だ。他のカメラでは店に明かりがついているのに、4号館の映像では消灯している。\nだが矛盾はそれだけじゃない。もう1つ決定的な矛盾があるはずだ。2つ目の矛盾点を答えてみろ！"
+        );
+        state.step = "NAZO_2_2";
       } else {
         pushMessage(
           "criminal",
           "依頼人(KURODA)",
-          "まだ核心を突けていないな。4号館の映像の「空模様（天気）」か、近くに映っている「昼間のみ営業しているカフェの様子」を他のカメラとよく見比べてみろ！"
+          "まだ核心を突けていないな。4枚の写真をタップして拡大し、他のカメラと4号館の映像を見比べて、おかしい点を1つ挙げてみろ！"
         );
+      }
+    }
+    else if (state.step === "NAZO_2_2") {
+      const isWeatherMatch = normalized.includes("雨") || normalized.includes("天気") || normalized.includes("天候") || normalized.includes("晴れ");
+      const isCafeMatch = normalized.includes("電気") || normalized.includes("カフェ") || normalized.includes("店") || normalized.includes("消灯") || normalized.includes("明かり") || normalized.includes("営業時間");
+
+      const isSecondCorrect =
+        (state.foundReason === "weather" && isCafeMatch) ||
+        (state.foundReason === "cafe" && isWeatherMatch);
+
+      const isAlreadyAnswered =
+        (state.foundReason === "weather" && isWeatherMatch && !isCafeMatch) ||
+        (state.foundReason === "cafe" && isCafeMatch && !isWeatherMatch);
+
+      if (isSecondCorrect) {
+        pushMessage(
+          "criminal",
+          "依頼人(KURODA)",
+          "……ぐっ、2つとも見抜かれたか！\n事件当時、カメラに表示されている時刻は「晴れ」で、近くのカフェもまだ「電気がついている時間」だった。私が実際に4号館を出た遅い時間は「雨」が降り、カフェも閉店して消灯していたのに、映像の時刻だけを書き換えたせいで2つの矛盾がバレたんだ！\n\n【すべての真相】\n懲戒解雇された後、私は「学校に冤罪を着せられてクビになった」と嘘をつき、過去の不祥事を隠して別の職場に再就職した。\nだが最近、この学校がシステム刷新に伴い『過去のアーカイブデータ（4号館火災の真の調査報告書）をデジタル化してサーバーへ移行する』という計画を知ってしまったんだ……！\n\n改ざんと解雇の事実が公になれば、今の職場も社会的立場もすべて失う。自分をクビにした学校への復讐も兼ねて、データが移行される前にサーバーへ侵入し、自分の記録をすべて抹消するつもりだった……。\n\nまさか、お前たちオープンキャンパス生にすべて暴かれるとはな……私の完全な敗北だ。"
+        );
+        state.step = "COMPLETE";
+      } else if (isAlreadyAnswered) {
+        const repeatHint = state.foundReason === "weather"
+          ? "「天気」についてはもう聞いた。それ以外のもう1つの矛盾点を答えるんだ！"
+          : "「カフェの電気」についてはもう聞いた。それ以外のもう1つの矛盾点を答えるんだ！";
+        pushMessage("criminal", "依頼人(KURODA)", repeatHint);
+      } else {
+        const secondHint = state.foundReason === "weather"
+          ? "まだ2つ目を見抜けていないな。4号館の映像に映っている「周囲の建物やお店の様子」を他のカメラとよく見比べてみろ！"
+          : "まだ2つ目を見抜けていないな。4号館の映像の「空模様」や外の様子を他のカメラとよく見比べてみろ！";
+        pushMessage("criminal", "依頼人(KURODA)", secondHint);
       }
     }
 

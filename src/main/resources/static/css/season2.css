@@ -487,14 +487,17 @@ body {
 .modal-body {
   padding: 16px;
   display: flex;
+  align-items: center;       /* 追加：上下中央に配置 */
   justify-content: center;
   background-color: #020617;
+  aspect-ratio: 4 / 3;       /* 追加：外枠の比率を「4:3」で完全に固定 */
+  max-height: 75vh;          /* 追加：スマホや小さい画面でもはみ出さない上限 */
+  width: 100%;               /* 追加：横幅を常に最大に固定 */
 }
 
 .modal-img {
-  max-height: 70vh;
-  width: auto;
-  max-width: 100%;
-  object-fit: contain;
+  width: 100%;               /* 変更：枠いっぱいに広げる */
+  height: 100%;              /* 変更：枠の高さに合わせる */
+  object-fit: contain;       /* 維持：画像を切らずに比率を保ったまま収める */
   border-radius: 4px;
 }
