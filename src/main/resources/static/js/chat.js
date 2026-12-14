@@ -14,8 +14,8 @@ const GOAL_DEVICE_NAME = "HCS管理端末"; // ★当日の機材名に書き換
 // ★金庫の暗証番号（仮）。本番の番号が決まったらここだけ書き換える
 const SAFE_CODE = "1234";
 
-// ★最初に送る URL（仮）。本番の URL が決まったらここだけ書き換える
-const FIRST_URL = "https://example.com";
+// ★最初に送るPDF（1ページ）を画像にしたもの（仮）。本番は static/images/ に置いて、ファイル名だけ書き換える
+const FIRST_IMAGE = "images/first-image.png";
 
 // ★謎の答え。決まったらここだけ書き換える
 // ・ひらがな/カタカナ、全角/半角、大文字/小文字、スペース、ローマ字の書き方（shi/si など）のちがいは気にしなくてよい
@@ -30,16 +30,16 @@ const SHOW_COMMAND = "HCS1968FREE";
 
 const CLIENT_NAME = "Unknown";
 
-// 最初に送るメッセージ（上から順に、Unknown が1通ずつ送る）
+// 最初に送るメッセージ（上から順に、Unknown が1通ずつ送る。{ image: "..." } は画像のメッセージ）
 const FIRST_MESSAGES = [
 `……突然すまない。君に頼みたいことがある。
 
 実は先日、私の仲間が消息不明になってしまった。
-最後の連絡では、とある "サイト" のことだけ伝えられた。
+最後の連絡では、とある "PDF" だけ伝えられた。
 
-仲間の代わりに、その "サイト" から答えを探してほしい。
-これが、消えた仲間が残した "URL" だ。`,
-FIRST_URL,
+仲間の代わりに、その "PDF" から答えを探してほしい。
+これが、消えた仲間が残した "PDF" だ。`,
+{ image: FIRST_IMAGE },
 `体験授業の教室の中にある展示物を、よく観察してくれ。何かヒントがあるかもしれない。
 
 答えがわかったら、私に送信してほしい。`
@@ -48,7 +48,7 @@ FIRST_URL,
 // ==========================================
 // チャット状態管理
 // ==========================================
-const STORAGE_KEY = "oc_arg_chat_history_v4";   // 話の筋を変えたので、前の会話は使わない
+const STORAGE_KEY = "oc_arg_chat_history_v5";   // 話の筋を変えたので、前の会話は使わない
 const PROGRESS_KEY = "oc_arg_progress_v3";
 
 let chatHistory = [];
@@ -75,7 +75,10 @@ function loadChat() {
 }
 
 function addFirstMessages() {
-  FIRST_MESSAGES.forEach((text) => addMessage("client", text));
+  FIRST_MESSAGES.forEach((m) => {
+    if (typeof m === "string") addMessage("client", m);
+    else addMessage("client", "", m.image);
+  });
 }
 
 function saveChat() {
@@ -100,9 +103,11 @@ function getCurrentTimeStr() {
   return String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
 }
 
-function addMessage(sender, text) {
+function addMessage(sender, text, image) {
   const name = sender === "client" ? CLIENT_NAME : "";
-  chatHistory.push({ sender, name, text, time: getCurrentTimeStr() });
+  const msg = { sender, name, text, time: getCurrentTimeStr() };
+  if (image) msg.image = image;
+  chatHistory.push(msg);
   saveChat();
 }
 
@@ -144,6 +149,73 @@ function makeBubble(text) {
   return bubble;
 }
 
+// PDFのメッセージ（ファイルのカード。タップすると、PDFビューアー風に開く）
+const PDF_FILE_NAME = "file_No1996.pdf";
+
+function makePdfBubble(src) {
+  const bubble = makeEl("div", "msg-bubble");
+  const card = document.createElement("button");
+  card.type = "button";
+  card.style.cssText = "display:flex;align-items:center;gap:12px;width:100%;min-width:220px;padding:4px 2px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;";
+  const icon = makeEl("div", "", "PDF");
+  icon.style.cssText = "flex:none;width:44px;height:52px;border-radius:6px;background:#dc2626;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;";
+  const info = document.createElement("div");
+  const name = makeEl("div", "", PDF_FILE_NAME);
+  name.style.cssText = "font-weight:700;word-break:break-all;";
+  const meta = makeEl("div", "", "PDF・1ページ　タップして開く");
+  meta.style.cssText = "font-size:12px;opacity:.7;margin-top:2px;";
+  info.append(name, meta);
+  card.append(icon, info);
+  card.addEventListener("click", () => openPdfViewer(src));
+  bubble.appendChild(card);
+  return bubble;
+}
+
+let pdfViewerEl = null;
+
+function openPdfViewer(src) {
+  if (pdfViewerEl) return;
+  const overlay = document.createElement("div");
+  overlay.style.cssText = "position:fixed;inset:0;z-index:1000;background:#334155;display:flex;flex-direction:column;";
+
+  const bar = document.createElement("div");
+  bar.style.cssText = "flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:#1e293b;color:#e2e8f0;border-bottom:1px solid #0f172a;";
+  const close = document.createElement("button");
+  close.type = "button";
+  close.textContent = "×";
+  close.setAttribute("aria-label", "閉じる");
+  close.style.cssText = "flex:none;width:40px;height:40px;border-radius:50%;border:0;background:#0f172a;color:#fff;font-size:24px;line-height:1;cursor:pointer;";
+  const title = makeEl("div", "", PDF_FILE_NAME);
+  title.style.cssText = "flex:1;min-width:0;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
+  bar.append(close, title);
+
+  // ページ表示エリア（白い紙のように見せる。拡大・縮小もできる）
+  const area = document.createElement("div");
+  area.style.cssText = "flex:1;overflow:auto;padding:16px;display:flex;justify-content:center;align-items:flex-start;touch-action:pan-x pan-y pinch-zoom;";
+  const page = document.createElement("img");
+  page.src = src;
+  page.alt = PDF_FILE_NAME;
+  page.style.cssText = "display:block;max-width:100%;height:auto;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.5);";
+  area.appendChild(page);
+
+  const footer = makeEl("div", "", "1 / 1");
+  footer.style.cssText = "flex:none;text-align:center;padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:#1e293b;color:#cbd5e1;font-size:13px;";
+
+  overlay.append(bar, area, footer);
+  close.addEventListener("click", () => history.back());
+  document.body.appendChild(overlay);
+  pdfViewerEl = overlay;
+  history.pushState({ pdfViewer: true }, "");   // 戻る操作でも閉じられるようにする
+}
+
+function closePdfViewer() {
+  if (!pdfViewerEl) return;
+  pdfViewerEl.remove();
+  pdfViewerEl = null;
+}
+
+window.addEventListener("popstate", closePdfViewer);
+
 function makeMessageEl(msg) {
   // 見た目は css/style.css の .msg--user / .msg--client で決まる
   const wrapper = makeEl("div", `msg msg--${msg.sender}`);
@@ -151,7 +223,7 @@ function makeMessageEl(msg) {
     wrapper.append(makeEl("span", "msg-name", msg.name));
   }
   wrapper.append(
-    makeBubble(msg.text),
+    msg.image ? makePdfBubble(msg.image) : makeBubble(msg.text),
     makeEl("span", "msg-time", msg.time)
   );
   return wrapper;
@@ -301,10 +373,10 @@ ${GOAL_ROOM_NAME} の ${GOAL_DEVICE_NAME} で入力してくれ。`;
 答えは、ある場所の名前だ。`;
   }
 
-  // 7. サイト・URL
-  if (hasWord(t, ["サイト", "URL", "見つからない", "どこ"])) {
-    return `仲間が残した URL は、さっき君に送ったものだ。
-そのサイトの中に、答えがあるはずだ。
+  // 7. PDF・画像・サイト・URL
+  if (hasWord(t, ["PDF", "ぴーでぃーえふ", "画像", "がぞう", "写真", "サイト", "URL", "見つからない", "どこ"])) {
+    return `仲間が残したPDFは、さっき君に送ったものだ。
+そのPDFの中に、答えがあるはずだ。
 
 解けないときは、体験授業の教室の展示物を観察してくれ。問題を解くヒントになるかもしれない。`;
   }
