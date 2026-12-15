@@ -10,4 +10,9 @@ public class Season2Controller {
     public String season2Chat() {
         return "season2"; // templates/season2.html を表示
     }
+
+    @GetMapping("/hcssite")
+    public String hcsSite() {
+        return "hcssite"; // templates/hcssite.html を表示する
+    }
 }
