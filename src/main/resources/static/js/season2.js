@@ -57,6 +57,13 @@ function pushMessage(sender, name, text, images = [], link = null) {
     link,
     time: getCurrentTimeStr()
   });
+
+  // メッセージ送信・追加時に調査ヒントを自動で閉じる
+  const hintDetails = document.getElementById("hint-details");
+  if (hintDetails) {
+    hintDetails.open = false;
+  }
+
   saveState();
   renderChat();
 }
@@ -138,10 +145,10 @@ function updateControls() {
 
     case "NAZO_1":
       phaseLabel.textContent = "謎1：2つのマップの違和感";
-      hintText.textContent = "過去のマップにはあって、現在のマップから消えている建物の名前（例：〇号館）を入力しよう。";
+      hintText.textContent = "過去のマップにはあって、現在のマップから消えている建物の名前(例:〇号館)を入力しよう。";
       choiceContainer.classList.add("hidden");
       chatForm.classList.remove("hidden");
-      chatInput.placeholder = "消えた建物の名前を入力（例：〇号館）...";
+      chatInput.placeholder = "消えた建物の名前を入力...";
       break;
 
     case "CHOICE_3":
@@ -153,7 +160,7 @@ function updateControls() {
 
     case "NAZO_2_FIRE":
       phaseLabel.textContent = "謎2：4号館火災の出火原因";
-      hintText.textContent = "送られてきた現場写真をタップして拡大し、火事の原因となったモノの名前を入力しよう。";
+      hintText.textContent = "送られてきた現場写真をタップして拡大し、部屋中に散らばっているプリントから危険なところを見つけよう。";
       choiceContainer.classList.add("hidden");
       chatForm.classList.remove("hidden");
       chatInput.placeholder = "火事の原因となったモノを入力...";
@@ -161,7 +168,7 @@ function updateControls() {
 
     case "NAZO_3_1":
       phaseLabel.textContent = "謎3：防犯カメラの矛盾（1つ目）";
-      hintText.textContent = "4枚の防犯カメラ映像（右上の時刻も確認！）を見比べて、矛盾点をまず1つ入力しよう。";
+      hintText.textContent = "ヒント①：4枚の防犯カメラ映像（右上の時刻も確認！）を見比べて、天候に注目してみよう。\nヒント②：4枚の防犯カメラ映像（右上の時刻も確認！）を見比べて、近くのカフェにも注目してみよう。";
       choiceContainer.classList.add("hidden");
       chatForm.classList.remove("hidden");
       chatInput.placeholder = "1つ目の矛盾点を入力...";
@@ -169,7 +176,7 @@ function updateControls() {
 
     case "NAZO_3_2":
       phaseLabel.textContent = "謎3：防犯カメラの矛盾（2つ目）";
-      hintText.textContent = "あと1つ！映像を比べて、もう1つの矛盾点を入力しよう。";
+      hintText.textContent = "ヒント①：4枚の防犯カメラ映像（右上の時刻も確認！）を見比べて、天候に注目してみよう。\nヒント②：4枚の防犯カメラ映像（右上の時刻も確認！）を見比べて、近くのカフェにも注目してみよう。";
       choiceContainer.classList.add("hidden");
       chatForm.classList.remove("hidden");
       chatInput.placeholder = "2つ目の矛盾点を入力...";
@@ -343,7 +350,7 @@ function handleTextSubmit(e) {
         pushMessage(
           "criminal",
           "依頼人(KURODA)",
-          `「${rawText}」？ 違うな。写真をタップして拡大し、部屋の中に残されている暖房器具をよく見て答えろ。`
+          `「${rawText}」？ 違うな。写真をタップして拡大し、部屋の中に残されているものをよく見て答えろ。`
         );
       }
     }
@@ -351,8 +358,8 @@ function handleTextSubmit(e) {
     // 謎3-1：防犯カメラの矛盾（1つ目）
     // ------------------------------------------
     else if (state.step === "NAZO_3_1") {
-      const isWeatherMatch = normalized.includes("雪") || normalized.includes("天気") || normalized.includes("天候") || normalized.includes("晴れ");
-      const isCafeMatch = normalized.includes("電気") || normalized.includes("カフェ") || normalized.includes("店") || normalized.includes("消灯") || normalized.includes("明かり") || normalized.includes("営業時間");
+      const isWeatherMatch = normalized.includes("雪") || normalized.includes("晴れ");
+      const isCafeMatch = normalized.includes("電気") || normalized.includes("カフェ") ||  normalized.includes("消灯") || normalized.includes("明かり") || normalized.includes("営業時間");
 
       if (isWeatherMatch || isCafeMatch) {
         if (isWeatherMatch) {
@@ -383,8 +390,8 @@ function handleTextSubmit(e) {
     // 謎3-2：防犯カメラの矛盾（2つ目）
     // ------------------------------------------
     else if (state.step === "NAZO_3_2") {
-      const isWeatherMatch = normalized.includes("雪") || normalized.includes("天気") || normalized.includes("天候") || normalized.includes("晴れ");
-      const isCafeMatch = normalized.includes("電気") || normalized.includes("カフェ") || normalized.includes("店") || normalized.includes("消灯") || normalized.includes("明かり") || normalized.includes("営業時間");
+      const isWeatherMatch = normalized.includes("雪") || normalized.includes("晴れ");
+      const isCafeMatch = normalized.includes("電気") || normalized.includes("カフェ") ||  normalized.includes("消灯") || normalized.includes("明かり") || normalized.includes("営業時間");
 
       const isSecondCorrect =
         (state.foundReason === "weather" && isCafeMatch) ||
@@ -398,9 +405,9 @@ function handleTextSubmit(e) {
         pushMessage(
           "criminal",
           "依頼人(KURODA)",
-          "……ぐっ、2つとも見抜かれたか！事件当時、カメラに表示されている時刻の天気は「晴れ」で、近くのカフェもまだ「電気がついている時間帯」だった。だが、私が実際に4号館を出たのは、すでに「雪」が降り始め、カフェも閉店して消灯した後の時間だったんだ……。映像の時刻表示だけを書き換えたせいで、その2つの矛盾から改ざんがバレてしまったのさ！\n\nだが、これで終わりだと思うな。\n【最終謎（謎4）】懲戒解雇された後、私は過去の不祥事を隠して別の職場に再就職した。それなのに、なぜ私が今になって危険を冒し、サーバーから過去の記録を消そうとしたのかわかるか？\n\nお前たちの学校のホームページを見てみろ。年間行事の中に、私の過去が暴かれる「ある行事（計画）」が載っているはずだ。その行事名を答えてみろ！",
+          "……ぐっ、2つとも見抜かれたか！事件当時、カメラに表示されている時刻(17:00)の時の天気は「晴れ」で、近くのカフェもまだ「電気がついている時間帯」だった。だが、私が実際に4号館を出たのは、すでに「雪」が降り始め、カフェも閉店して消灯した後の時間だったんだ……。4号館の映像の時刻だけを書き換えたせいで、その2つの矛盾から改ざんがバレてしまったのさ！\n\nだが、これで終わりだと思うな。\n【最終謎（謎4）】懲戒解雇された後、私は過去の不祥事を隠して別の職場に再就職した。それなのに、なぜ私が今になって危険を冒し、サーバーから過去の記録を消そうとしたのかわかるか？\n\nお前たちの学校のホームページを見てみろ。その中に、私の過去が暴かれる可能性のある「あるイベント（行事）」が載っているはずだ。そのイベント名を答えてみろ！",
           [],
-          { label: "🌐 学校のホームページ（年間行事）を開く", url: SCHOOL_HP_URL }
+          { label: "🌐 学校のホームページを開く", url: SCHOOL_HP_URL }
         );
         state.step = "NAZO_4_MOTIVE";
       } else if (isAlreadyAnswered) {
@@ -422,14 +429,13 @@ function handleTextSubmit(e) {
     else if (state.step === "NAZO_4_MOTIVE") {
       const validEvents = [
         "システム刷新",
-        "創立記念",
-        "創立記念祭",
+        "サーバー移行",
+        "過去のアーカイブデータ",
         "アーカイブ",
         "デジタル化",
         "システム移行",
-        "サーバー移行",
-        "歴史展",
-        "記念事業"
+        "記念事業",
+        "刷新プロジェクト"
       ];
       const isEventMatch = validEvents.some(keyword => normalized.includes(keyword));
 
@@ -444,7 +450,7 @@ function handleTextSubmit(e) {
         pushMessage(
           "criminal",
           "依頼人(KURODA)",
-          `「${rawText}」ではない。学校のホームページにある「年間行事」のページをよく探せ。過去のアーカイブデータやシステムに関わる予定が書かれているはずだ！`
+          `「${rawText}」ではない。学校のホームページにあるイベント内容をよく見ろ。過去のアーカイブデータやシステムに関わる予定が書かれているはずだ！`
         );
       }
     }

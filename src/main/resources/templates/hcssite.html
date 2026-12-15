@@ -144,7 +144,7 @@
   <div class="bg-slate-800 text-slate-300 text-xs py-1.5 px-3 sm:px-6 border-b border-slate-700 relative no-print">
     <!-- 遷移インジケーター（プログレスバー） -->
     <div id="page-progress-bar" class="absolute bottom-0 left-0 h-[2.5px] bg-gradient-to-r from-indigo-400 via-sky-400 to-emerald-400 w-0 opacity-0 pointer-events-none"></div>
-    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2.5">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2.5">
       <!-- 左側：ブラウザ信号機装飾＆戻るボタン -->
       <div class="hidden sm:flex items-center gap-3 shrink-0">
         <div class="flex items-center gap-1.5">
@@ -186,7 +186,7 @@
 
   <!-- 2. 学校公式ヘッダー領域 -->
   <header class="bg-white border-b border-slate-200 shadow-2xs sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-4 py-3.5 sm:py-4 flex flex-col gap-3">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 sm:py-4 flex flex-col gap-3">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <!-- 左側：学校エンブレム ＆ 学校名 -->
         <div class="flex items-center gap-3">
@@ -207,7 +207,7 @@
         </div>
 
         <!-- 右側：サイト内検索フォーム -->
-        <form onsubmit="handleSiteSearch(event)" class="w-full sm:w-[225px] flex items-center bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 focus-within:bg-white focus-within:border-brand-indigo focus-within:ring-2 focus-within:ring-brand-indigo/15 transition no-print">
+        <form onsubmit="handleSiteSearch(event)" class="w-full sm:w-[250px] flex items-center bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 focus-within:bg-white focus-within:border-brand-indigo focus-within:ring-2 focus-within:ring-brand-indigo/15 transition no-print">
           <label for="site-search-input" class="sr-only">サイト内検索</label>
           <input
             id="site-search-input"
@@ -224,23 +224,29 @@
       </div>
 
       <!-- グローバルナビゲーション -->
-      <nav class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-600 pt-2 border-t border-slate-100 no-print">
-        <button type="button" id="nav-home" onclick="navigateTo('home')" class="nav-btn px-3 py-1.5 rounded-lg bg-brand-indigoLight text-brand-indigo font-bold transition">
-          ホーム
-        </button>
-        <button type="button" id="nav-events" onclick="navigateTo('events')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-slate-100 transition flex items-center gap-1.5">
-          <span>イベント情報</span>
-          <span class="w-1.5 h-1.5 rounded-full bg-rose-500 inline-block"></span>
-        </button>
-        <button type="button" id="nav-about" onclick="navigateTo('about')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-slate-100 transition">
-          学校概要
-        </button>
+      <nav class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 no-print">
+        <div class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-600">
+          <button type="button" id="nav-home" onclick="navigateTo('home')" class="nav-btn px-3 py-1.5 rounded-lg bg-brand-indigoLight text-brand-indigo font-bold transition">
+            ホーム
+          </button>
+          <button type="button" id="nav-events" onclick="navigateTo('events')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-slate-100 transition flex items-center gap-1.5">
+            <span>イベント情報</span>
+            <span class="px-1.5 py-0.2 rounded-full bg-brand-indigo text-white font-mono text-[10px] leading-4">13</span>
+          </button>
+          <button type="button" id="nav-about" onclick="navigateTo('about')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-slate-100 transition">
+            学校概要
+          </button>
+        </div>
+        <div class="hidden md:flex items-center gap-2 text-[11px] text-slate-500">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>2027年4月入学生 願書・オープンキャンパス受付中</span>
+        </div>
       </nav>
     </div>
   </header>
 
   <!-- 3. 動的パンくずリスト ＆ 現在ページテーマカラーバー -->
-  <div id="breadcrumb-bar" class="max-w-5xl w-full mx-auto px-4 py-3 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2 rounded-b-xl transition-colors">
+  <div id="breadcrumb-bar" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-3 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2 rounded-b-xl transition-colors">
     <div class="flex items-center space-x-1.5 overflow-x-auto whitespace-nowrap">
       <a href="#" onclick="navigateTo('home'); return false;" class="hover:text-brand-indigo font-medium transition">ホーム</a>
       <span id="bc-sep-1" class="hidden">&gt;</span>
@@ -255,62 +261,32 @@
     </div>
   </div>
 
-  <!-- 4. メインコンテンツ領域（2カラム構成：左メインカラム、右サイドバー） -->
-  <main class="max-w-5xl w-full mx-auto px-4 pb-14 flex-grow">
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+  <!-- 4. メインコンテンツ領域（左メインカラム ＋ 右サイドバー固定幅340px〜360pxで右の空白に常時配置） -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 pb-14 flex-grow">
+    <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_310px] lg:grid-cols-[minmax(0,1fr)_360px] gap-6 items-start">
 
       <!-- 左メインカラム -->
-      <div class="lg:col-span-2 space-y-6">
+      <div class="min-w-0 space-y-6">
 
         <!-- =========================================================
-             [VIEW 1] ホーム画面（初期表示）
+             [VIEW 1] ホーム画面（初期表示：重要なお知らせ・新着情報から直接開始）
              URL: https://www.hcs-academy.example.jp/
              ========================================================= -->
         <div id="view-home" class="space-y-6">
-          <!-- メインビジュアルバナー -->
-          <section class="rounded-2xl bg-gradient-to-br from-slate-900 via-brand-indigoDark to-brand-indigo text-white p-6 sm:p-8 relative overflow-hidden shadow-xs">
-            <div class="relative z-10 space-y-3.5">
-              <div class="inline-flex items-center gap-2 bg-white/10 border border-white/20 px-3 py-1 rounded-full text-[11px] font-mono text-indigo-200">
-                <span>SINCE 1968</span>
-                <span>|</span>
-                <span>HCS ACADEMY OF INFORMATION SYSTEMS</span>
-              </div>
-              <h2 class="text-xl sm:text-2xl font-bold leading-snug tracking-tight">
-                1968年創立・次世代のITエンジニアを育成する実践教育機関<br>
-                <span class="text-base sm:text-lg font-medium text-indigo-200">10月度 オープンキャンパス開催のご案内</span>
-              </h2>
-              <p class="text-xs sm:text-sm text-slate-200 leading-relaxed max-w-xl">
-                学校法人HCS学園 情報システム専門学校（HCS）では、2026年10月10日（土）にオープンキャンパスを開催いたします。情報システム科の体験授業をはじめ、本校舎7階図書室や5階ネットワーク実習室の見学ツアーを実施します。
-              </p>
-              <div class="pt-1.5 flex flex-wrap items-center gap-3">
-                <button type="button" onclick="openArticle('oc-2026-10')" class="px-4 py-2.5 rounded-xl bg-white text-brand-indigoDark hover:bg-indigo-50 text-xs sm:text-sm font-bold transition shadow-2xs flex items-center gap-1.5">
-                  <span>10月度 オープンキャンパス詳細を見る</span>
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                  </svg>
-                </button>
-                <button type="button" onclick="navigateTo('events')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-medium transition">
-                  イベント情報一覧へ
-                </button>
-              </div>
-            </div>
-            <div class="absolute -right-10 -bottom-12 w-48 h-48 rounded-full bg-indigo-400/20 blur-2xl pointer-events-none"></div>
-          </section>
-
           <!-- 重要なお知らせ・新着情報リスト -->
           <section class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 sm:p-7">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-200">
               <div>
                 <span class="text-[11px] font-mono font-bold text-brand-indigo uppercase tracking-wider">IMPORTANT NEWS &amp; TOPICS</span>
-                <h3 class="text-lg sm:text-xl font-bold text-slate-900">重要なお知らせ・新着情報</h3>
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900">重要なお知らせ・新着情報</h2>
               </div>
               <button type="button" onclick="navigateTo('events')" class="text-xs font-bold text-brand-indigo hover:underline">
-                イベント情報一覧へ →
+                イベント情報一覧（全13件）へ →
               </button>
             </div>
 
             <div class="divide-y divide-slate-100">
-              <!-- ① [イベント] 2026年10月10日 -->
+              <!-- ① [イベント] 2026年10月10日：10月度 オープンキャンパス -->
               <article class="py-4 first:pt-1 last:pb-1">
                 <button type="button" onclick="openArticle('oc-2026-10')" class="w-full text-left group">
                   <div class="flex flex-wrap items-center gap-2 text-xs mb-1.5">
@@ -320,47 +296,85 @@
                     <time class="font-mono text-slate-500">2026年10月10日</time>
                     <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-600 font-bold text-[10px]">参加者受付中</span>
                   </div>
-                  <h4 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-brand-indigo transition leading-snug">
-                    10月度 オープンキャンパス開催のお知らせ（体験授業・施設見学）
-                  </h4>
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-brand-indigo transition leading-snug">
+                    10月度 オープンキャンパス
+                  </h3>
                   <p class="text-xs text-slate-600 mt-1 line-clamp-2">
                     受付開始（〜10:30・本校舎1階エントランスホール）、情報システム科体験授業（11:00〜）、本校舎7階図書室開放、本校舎5階ネットワーク実習室見学を実施します。
                   </p>
                 </button>
               </article>
 
-              <!-- ② [学内情報] 2026年10月05日 -->
+              <!-- ② [学校行事] 2026年10月17日：運動会（HCSスポーツフェスティバル2026） -->
               <article class="py-4 first:pt-1 last:pb-1">
-                <button type="button" onclick="openArticle('archive-migration')" class="w-full text-left group">
+                <button type="button" onclick="openArticle('sports-festival-2026')" class="w-full text-left group">
                   <div class="flex flex-wrap items-center gap-2 text-xs mb-1.5">
-                    <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-bold">
-                      学内情報
+                    <span class="px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200 font-bold">
+                      学校行事
                     </span>
-                    <time class="font-mono text-slate-500">2026年10月05日</time>
+                    <time class="font-mono text-slate-500">2026年10月17日</time>
+                    <span class="px-2 py-0.5 rounded bg-orange-100 text-orange-800 font-bold text-[10px]">全学年参加</span>
                   </div>
-                  <h4 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-brand-indigo transition leading-snug">
-                    学内アーカイブシステム刷新・サーバー移行について
-                  </h4>
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-brand-indigo transition leading-snug">
+                    運動会（HCSスポーツフェスティバル2026）
+                  </h3>
                   <p class="text-xs text-slate-600 mt-1 line-clamp-2">
-                    1968年の創立以来蓄積されてきた紙媒体の重要記録を保全・デジタル化するプロジェクトおよび統合アーカイブサーバー移行についてお知らせします。
+                    学年・クラス対抗リレー、大縄跳び、玉入れ、eスポーツエキシビションなど、学科の垣根を越えて交流する秋の運動会を開催します。
                   </p>
                 </button>
               </article>
 
-              <!-- ③ [キャンパス] 2026年09月28日 -->
+              <!-- ③ [学校行事] 2026年11月07日：学校祭（HCS学園祭2026） -->
               <article class="py-4 first:pt-1 last:pb-1">
-                <button type="button" onclick="openArticle('library-autumn')" class="w-full text-left group">
+                <button type="button" onclick="openArticle('school-festival-2026')" class="w-full text-left group">
                   <div class="flex flex-wrap items-center gap-2 text-xs mb-1.5">
-                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">
-                      キャンパス
+                    <span class="px-2.5 py-0.5 rounded-full bg-pink-50 text-pink-700 border border-pink-200 font-bold">
+                      学校行事
                     </span>
-                    <time class="font-mono text-slate-500">2026年09月28日</time>
+                    <time class="font-mono text-slate-500">2026年11月07日</time>
+                    <span class="px-2 py-0.5 rounded bg-pink-100 text-pink-800 font-bold text-[10px]">一般公開・入場無料</span>
                   </div>
-                  <h4 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-brand-indigo transition leading-snug">
-                    本校舎7階 図書室および学習スペースの秋期開館案内
-                  </h4>
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-brand-indigo transition leading-snug">
+                    学校祭（HCS学園祭2026）
+                  </h3>
                   <p class="text-xs text-slate-600 mt-1 line-clamp-2">
-                    本校舎7階の図書室および資料保管庫エリアの秋期開館スケジュールと、オープンキャンパス開催日の特別開放についてご案内します。
+                    学生開発ゲーム・Webアプリ展示体験、模擬店、ステージ企画、プログラミングコンテストなど盛りだくさんの学園祭を開催します。高校生・地域の方も入場自由です。
+                  </p>
+                </button>
+              </article>
+
+              <!-- ④ [特別講座] 2026年10月24日：情報セキュリティ特別講義＆実践CTF体験会 -->
+              <article class="py-4 first:pt-1 last:pb-1">
+                <button type="button" onclick="openArticle('ctf-workshop-2026')" class="w-full text-left group">
+                  <div class="flex flex-wrap items-center gap-2 text-xs mb-1.5">
+                    <span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold">
+                      特別講座
+                    </span>
+                    <time class="font-mono text-slate-500">2026年10月24日</time>
+                  </div>
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-brand-indigo transition leading-snug">
+                    情報セキュリティ特別講義＆実践CTF体験会
+                  </h3>
+                  <p class="text-xs text-slate-600 mt-1 line-clamp-2">
+                    Web脆弱性診断やネットワークログ解析を体験する高校生向けセキュリティ入門講座を本校舎5階ネットワーク実習室で開催します。
+                  </p>
+                </button>
+              </article>
+
+              <!-- ⑤ [学校行事] 2026年12月12日：球技大会（ウィンタースポーツ大会） -->
+              <article class="py-4 first:pt-1 last:pb-1">
+                <button type="button" onclick="openArticle('ball-game-tournament-2026')" class="w-full text-left group">
+                  <div class="flex flex-wrap items-center gap-2 text-xs mb-1.5">
+                    <span class="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200 font-bold">
+                      学校行事
+                    </span>
+                    <time class="font-mono text-slate-500">2026年12月12日</time>
+                  </div>
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-brand-indigo transition leading-snug">
+                    球技大会（ウィンタースポーツ大会）
+                  </h3>
+                  <p class="text-xs text-slate-600 mt-1 line-clamp-2">
+                    フットサル・バスケットボール・卓球の3種目でクラス対抗トーナメントを実施！学生自治会主催の恒例スポーツイベントです。
                   </p>
                 </button>
               </article>
@@ -369,49 +383,53 @@
         </div>
 
         <!-- =========================================================
-             [VIEW 2] イベント情報一覧ページ
+             [VIEW 2] イベント情報一覧ページ（全13件：運動会・学校祭・球技大会など追加）
              URL: https://www.hcs-academy.example.jp/events
              ========================================================= -->
         <div id="view-events" class="hidden space-y-6">
           <section class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 sm:p-8">
-            <div class="pb-4 border-b border-slate-200">
-              <span class="text-xs font-mono font-bold text-brand-indigo uppercase">EVENTS &amp; NOTICES</span>
-              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
-                イベント情報一覧
-              </h2>
-              <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
-                学校法人HCS学園 情報システム専門学校（HCS）で開催されるオープンキャンパス情報および関連する学内システム・アーカイブ移行告知のご案内です。
-              </p>
+            <div class="pb-4 border-b border-slate-200 flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <span class="text-xs font-mono font-bold text-brand-indigo uppercase">EVENTS &amp; SCHOOL FESTIVALS</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+                  イベント情報一覧
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                  学校法人HCS学園 情報システム専門学校（HCS）で開催されるオープンキャンパス・運動会・学校祭・球技大会および各種体験講座（全13件）のイベント一覧です。
+                </p>
+              </div>
+              <span class="inline-flex items-center px-3 py-1 rounded-full bg-brand-indigoLight text-brand-indigo font-mono text-xs font-bold border border-indigo-200">
+                全 13 イベント
+              </span>
             </div>
 
-            <div class="mt-6 space-y-5">
-              <!-- イベントカード：10月度 オープンキャンパス開催のお知らせ -->
+            <div class="mt-6 space-y-4">
+              <!-- 1. 10月度 オープンキャンパス -->
               <button
                 type="button"
                 onclick="openArticle('oc-2026-10')"
                 class="w-full text-left group rounded-2xl border-2 border-indigo-200 hover:border-brand-indigo bg-brand-indigoLight/25 hover:bg-brand-indigoLight/50 p-5 sm:p-6 transition shadow-2xs hover:shadow-md block"
               >
-                <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="px-2.5 py-0.5 rounded-full bg-brand-indigo text-white font-bold">イベント</span>
                     <span class="font-mono font-semibold text-slate-700">2026年10月10日（土）</span>
+                    <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">参加者受付中</span>
                   </div>
                   <span class="text-brand-indigo font-bold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-                    <span>イベント詳細へ</span>
+                    <span>詳細へ</span>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                     </svg>
                   </span>
                 </div>
-
-                <h3 class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-brand-indigo transition">
-                  10月度 オープンキャンパス開催のお知らせ（体験授業・施設見学）
+                <span class="inline-block text-[10px] font-mono font-bold text-brand-indigo/80 uppercase tracking-wider">EVENT NAME</span>
+                <h3 class="text-lg sm:text-xl font-bold text-slate-900 group-hover:text-brand-indigo transition leading-snug">
+                  10月度 オープンキャンパス
                 </h3>
-
                 <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
                   本校舎1階での受付・配布物お渡しから始まり、情報システム科体験授業、本校舎7階図書室開放、本校舎5階ネットワーク実習室見学まで充実のプログラムを開催します。
                 </p>
-
                 <div class="mt-3 pt-3 border-t border-indigo-200/60 flex flex-wrap gap-1.5 text-[11px] font-mono text-brand-indigoDark">
                   <span class="bg-white px-2 py-0.5 rounded border border-indigo-200">〜10:30 受付開始</span>
                   <span class="bg-white px-2 py-0.5 rounded border border-indigo-200">11:00〜 体験授業</span>
@@ -420,35 +438,331 @@
                 </div>
               </button>
 
-              <!-- 告知カード：学内アーカイブシステム刷新・サーバー移行について -->
-              <div class="rounded-2xl border-2 border-amber-200 bg-amber-50/40 p-5 sm:p-6 transition shadow-2xs space-y-4">
-                <button
-                  type="button"
-                  onclick="openArticle('archive-migration')"
-                  class="w-full text-left group block"
-                >
-                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2.5">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <span class="px-2.5 py-0.5 rounded-full bg-amber-600 text-white font-bold">学内情報</span>
-                      <span class="font-mono font-semibold text-slate-700">2026年10月05日 掲載</span>
-                    </div>
-                    <span class="text-amber-800 font-bold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-                      <span>告知記事詳細へ</span>
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                      </svg>
-                    </span>
+              <!-- 2. 運動会（HCSスポーツフェスティバル2026） -->
+              <button
+                type="button"
+                onclick="openArticle('sports-festival-2026')"
+                class="w-full text-left group rounded-2xl border-2 border-orange-200 hover:border-orange-500 bg-orange-50/40 hover:bg-orange-50/80 p-5 sm:p-6 transition shadow-2xs hover:shadow-md block"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-orange-600 text-white font-bold">学校行事</span>
+                    <span class="font-mono font-semibold text-slate-700">2026年10月17日（土）</span>
+                    <span class="px-2 py-0.5 rounded bg-orange-100 text-orange-800 font-bold text-[10px]">全学年参加</span>
                   </div>
+                  <span class="text-orange-800 font-bold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                    <span>詳細へ</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                  </span>
+                </div>
+                <span class="inline-block text-[10px] font-mono font-bold text-orange-700/80 uppercase tracking-wider">EVENT NAME</span>
+                <h3 class="text-lg sm:text-xl font-bold text-slate-900 group-hover:text-orange-800 transition leading-snug">
+                  運動会（HCSスポーツフェスティバル2026）
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                  クラス対抗リレー、大縄跳び、玉入れ、綱引き、さらに午後には特設ステージでのeスポーツ対抗戦も開催！笑顔と熱気に包まれる年に一度の運動会です。
+                </p>
+              </button>
 
-                  <h3 class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-amber-800 transition">
-                    学内アーカイブシステム刷新・サーバー移行について
-                  </h3>
+              <!-- 3. 学校祭（HCS学園祭2026） -->
+              <button
+                type="button"
+                onclick="openArticle('school-festival-2026')"
+                class="w-full text-left group rounded-2xl border-2 border-pink-200 hover:border-pink-500 bg-pink-50/40 hover:bg-pink-50/80 p-5 sm:p-6 transition shadow-2xs hover:shadow-md block"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-pink-600 text-white font-bold">学校行事</span>
+                    <span class="font-mono font-semibold text-slate-700">2026年11月07日（土）</span>
+                    <span class="px-2 py-0.5 rounded bg-pink-100 text-pink-800 font-bold text-[10px]">一般公開・入場無料</span>
+                  </div>
+                  <span class="text-pink-800 font-bold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                    <span>詳細へ</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                  </span>
+                </div>
+                <span class="inline-block text-[10px] font-mono font-bold text-pink-700/80 uppercase tracking-wider">EVENT NAME</span>
+                <h3 class="text-lg sm:text-xl font-bold text-slate-900 group-hover:text-pink-800 transition leading-snug">
+                  学校祭（HCS学園祭2026）
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                  学生制作のオリジナルゲーム・VR体験ブース、焼きそば・クレープなどの模擬店、ライブステージ企画などHCS最大の学校祭！高校生・地域の皆様も大歓迎です。
+                </p>
+              </button>
 
-                  <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
-                    創立1968年以来蓄積されてきた紙媒体の重要記録を保全・デジタル化し、統合アーカイブサーバーへ移行するプロジェクトについてご案内いたします。
-                  </p>
-                </button>
-              </div>
+              <!-- 4. 学内アーカイブシステム刷新 -->
+              <button
+                type="button"
+                onclick="openArticle('archive-renewal')"
+                class="w-full text-left group rounded-2xl border-2 border-amber-200 hover:border-amber-500 bg-amber-50/40 hover:bg-amber-50/80 p-5 sm:p-6 transition shadow-2xs hover:shadow-md block"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-amber-600 text-white font-bold">学内情報</span>
+                    <span class="font-mono font-semibold text-slate-700">2026年10月05日 掲載</span>
+                  </div>
+                  <span class="text-amber-800 font-bold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                    <span>詳細へ</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                  </span>
+                </div>
+                <span class="inline-block text-[10px] font-mono font-bold text-amber-700/80 uppercase tracking-wider">EVENT NAME</span>
+                <h3 class="text-lg sm:text-xl font-bold text-slate-900 group-hover:text-amber-800 transition leading-snug">
+                  学内アーカイブシステム刷新
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                  創立1968年以来蓄積されてきた紙媒体の重要記録を保全・デジタル化するための学内アーカイブシステム刷新プロジェクトについてご案内いたします。
+                </p>
+              </button>
+
+              <!-- 5. 統合アーカイブサーバー移行 -->
+              <button
+                type="button"
+                onclick="openArticle('server-migration')"
+                class="w-full text-left group rounded-2xl border-2 border-amber-200 hover:border-amber-500 bg-amber-50/40 hover:bg-amber-50/80 p-5 sm:p-6 transition shadow-2xs hover:shadow-md block"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-amber-600 text-white font-bold">学内情報</span>
+                    <span class="font-mono font-semibold text-slate-700">2026年11月02日 実施</span>
+                  </div>
+                  <span class="text-amber-800 font-bold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                    <span>詳細へ</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                  </span>
+                </div>
+                <span class="inline-block text-[10px] font-mono font-bold text-amber-700/80 uppercase tracking-wider">EVENT NAME</span>
+                <h3 class="text-lg sm:text-xl font-bold text-slate-900 group-hover:text-amber-800 transition leading-snug">
+                  統合アーカイブサーバー移行
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                  書庫および図書室保管庫から搬出・デジタル化した歴史資料データを統合アーカイブサーバーへ本登録し、新システムへ移行する作業日程のお知らせです。
+                </p>
+              </button>
+
+              <!-- 6. 情報セキュリティ特別講義＆実践CTF体験会 -->
+              <button
+                type="button"
+                onclick="openArticle('ctf-workshop-2026')"
+                class="w-full text-left group rounded-2xl border border-slate-200 hover:border-brand-indigo bg-white hover:bg-slate-50/80 p-5 sm:p-6 transition shadow-2xs hover:shadow-md block"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold">特別講座</span>
+                    <span class="font-mono font-semibold text-slate-700">2026年10月24日（土）</span>
+                  </div>
+                  <span class="text-brand-indigo font-bold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                    <span>詳細へ</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                  </span>
+                </div>
+                <span class="inline-block text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">EVENT NAME</span>
+                <h3 class="text-lg sm:text-xl font-bold text-slate-900 group-hover:text-brand-indigo transition leading-snug">
+                  情報セキュリティ特別講義＆実践CTF体験会
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                  ホワイトハッカーの基礎知識からWebアプリケーションの脆弱性対策まで、本校舎5階ネットワーク実習室の演習環境を使って楽しく学べる体験イベントです。
+                </p>
+              </button>
+
+              <!-- 7. 11月度 秋のスペシャルオープンキャンパス -->
+              <button
+                type="button"
+                onclick="openArticle('oc-2026-11')"
+                class="w-full text-left group rounded-2xl border border-slate-200 hover:border-brand-indigo bg-white hover:bg-slate-50/80 p-5 sm:p-6 transition shadow-2xs hover:shadow-md block"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-brand-indigoLight text-brand-indigo border border-indigo-200 font-bold">イベント</span>
+                    <span class="font-mono font-semibold text-slate-700">2026年11月14日（土）</span>
+                  </div>
+                  <span class="text-brand-indigo font-bold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                    <span>詳細へ</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                  </span>
+                </div>
+                <span class="inline-block text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">EVENT NAME</span>
+                <h3 class="text-lg sm:text-xl font-bold text-slate-900 group-hover:text-brand-indigo transition leading-snug">
+                  11月度 秋のスペシャルオープンキャンパス
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                  本校舎3階PC実習室にてPythonを用いたAI画像認識・チャットボット開発を体験。在校生とのフリートークや個別入試相談も同時開催します。
+                </p>
+              </button>
+
+              <!-- 8. 平日夜間・オンライン個別学校説明会 -->
+              <button
+                type="button"
+                onclick="openArticle('evening-briefing-2026')"
+                class="w-full text-left group rounded-2xl border border-slate-200 hover:border-brand-indigo bg-white hover:bg-slate-50/80 p-5 sm:p-6 transition shadow-2xs hover:shadow-md block"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200 font-bold">説明会</span>
+                    <span class="font-mono font-semibold text-slate-700">2026年11月21日（土）</span>
+                  </div>
+                  <span class="text-brand-indigo font-bold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                    <span>詳細へ</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                  </span>
+                </div>
+                <span class="inline-block text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">EVENT NAME</span>
+                <h3 class="text-lg sm:text-xl font-bold text-slate-900 group-hover:text-brand-indigo transition leading-snug">
+                  平日夜間・オンライン個別学校説明会
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                  部活動帰りや社会人の方も参加しやすい18:30〜開催。来校対面（本校舎1階相談ブース）またはオンライン（Zoom）をお選びいただけます。
+                </p>
+              </button>
+
+              <!-- 9. クラウド基盤構築＆Linuxサーバー運用ハンズオン講座 -->
+              <button
+                type="button"
+                onclick="openArticle('cloud-handson-2026')"
+                class="w-full text-left group rounded-2xl border border-slate-200 hover:border-brand-indigo bg-white hover:bg-slate-50/80 p-5 sm:p-6 transition shadow-2xs hover:shadow-md block"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-bold">技術講座</span>
+                    <span class="font-mono font-semibold text-slate-700">2026年11月28日（土）</span>
+                  </div>
+                  <span class="text-brand-indigo font-bold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                    <span>詳細へ</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                  </span>
+                </div>
+                <span class="inline-block text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">EVENT NAME</span>
+                <h3 class="text-lg sm:text-xl font-bold text-slate-900 group-hover:text-brand-indigo transition leading-snug">
+                  クラウド基盤構築＆Linuxサーバー運用ハンズオン講座
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                  クラウド上に仮想サーバーを構築し、Webサーバー公開やアクセス権設定の仕組みを実践形式で習得するインフラエンジニア体験講座です。
+                </p>
+              </button>
+
+              <!-- 10. 2026年度 卒業制作・システム開発成果発表会 -->
+              <button
+                type="button"
+                onclick="openArticle('graduation-expo-2026')"
+                class="w-full text-left group rounded-2xl border border-slate-200 hover:border-brand-indigo bg-white hover:bg-slate-50/80 p-5 sm:p-6 transition shadow-2xs hover:shadow-md block"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">発表会</span>
+                    <span class="font-mono font-semibold text-slate-700">2026年12月05日（土）</span>
+                  </div>
+                  <span class="text-brand-indigo font-bold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                    <span>詳細へ</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                  </span>
+                </div>
+                <span class="inline-block text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">EVENT NAME</span>
+                <h3 class="text-lg sm:text-xl font-bold text-slate-900 group-hover:text-brand-indigo transition leading-snug">
+                  2026年度 卒業制作・システム開発成果発表会
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                  最終学年の学生チームが設計・開発したWebシステム、IoT連携アプリ、セキュリティ監視ツールのデモンストレーションを一般公開いたします。
+                </p>
+              </button>
+
+              <!-- 11. 球技大会（ウィンタースポーツ大会） -->
+              <button
+                type="button"
+                onclick="openArticle('ball-game-tournament-2026')"
+                class="w-full text-left group rounded-2xl border border-teal-200 hover:border-teal-500 bg-teal-50/30 hover:bg-teal-50/70 p-5 sm:p-6 transition shadow-2xs hover:shadow-md block"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-teal-600 text-white font-bold">学校行事</span>
+                    <span class="font-mono font-semibold text-slate-700">2026年12月12日（土）</span>
+                  </div>
+                  <span class="text-teal-800 font-bold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                    <span>詳細へ</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                  </span>
+                </div>
+                <span class="inline-block text-[10px] font-mono font-bold text-teal-700/80 uppercase tracking-wider">EVENT NAME</span>
+                <h3 class="text-lg sm:text-xl font-bold text-slate-900 group-hover:text-teal-800 transition leading-snug">
+                  球技大会（ウィンタースポーツ大会）
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                  フットサル・バスケットボール・卓球の3種目でクラス対抗トーナメントを実施！学生自治会が企画運営する冬の人気スポーツイベントです。
+                </p>
+              </button>
+
+              <!-- 12. 冬期オープンキャンパス＆特待生・推薦入試対策ガイダンス -->
+              <button
+                type="button"
+                onclick="openArticle('oc-2026-12')"
+                class="w-full text-left group rounded-2xl border border-slate-200 hover:border-brand-indigo bg-white hover:bg-slate-50/80 p-5 sm:p-6 transition shadow-2xs hover:shadow-md block"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-brand-indigoLight text-brand-indigo border border-indigo-200 font-bold">イベント</span>
+                    <span class="font-mono font-semibold text-slate-700">2026年12月19日（土）</span>
+                  </div>
+                  <span class="text-brand-indigo font-bold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                    <span>詳細へ</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                  </span>
+                </div>
+                <span class="inline-block text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">EVENT NAME</span>
+                <h3 class="text-lg sm:text-xl font-bold text-slate-900 group-hover:text-brand-indigo transition leading-snug">
+                  冬期オープンキャンパス＆特待生・推薦入試対策ガイダンス
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                  2027年4月入学を検討されている方向けに、出願書類のポイント解説・面接対策セミナーおよび本校舎3階PC実習室・デジタル工房の見学ツアーを実施します。
+                </p>
+              </button>
+
+              <!-- 13. 本校舎3階PC実習室・先端デジタル工房 設備公開体験 -->
+              <button
+                type="button"
+                onclick="openArticle('digital-lab-update')"
+                class="w-full text-left group rounded-2xl border border-slate-200 hover:border-brand-indigo bg-white hover:bg-slate-50/80 p-5 sm:p-6 transition shadow-2xs hover:shadow-md block"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-bold">実習施設</span>
+                    <span class="font-mono font-semibold text-slate-700">2026年09月15日 掲載</span>
+                  </div>
+                  <span class="text-brand-indigo font-bold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                    <span>詳細へ</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                  </span>
+                </div>
+                <span class="inline-block text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">EVENT NAME</span>
+                <h3 class="text-lg sm:text-xl font-bold text-slate-900 group-hover:text-brand-indigo transition leading-snug">
+                  本校舎3階PC実習室・先端デジタル工房 設備公開体験
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                  本校舎3階の実習エリアにある3Dプリンタおよび専用開発端末の機材アップデートが完了しました。オープンキャンパスでも最新環境をご見学いただけます。
+                </p>
+              </button>
             </div>
           </section>
         </div>
@@ -535,67 +849,115 @@
 
       </div>
 
-      <!-- 右サイドバー：学校案内カード、カテゴリ一覧、注目キーワードタグ -->
-      <aside class="space-y-6 no-print">
+      <!-- 右サイドバー（右側の空白エリアに常時横並びで固定配置・スクロール追従） -->
+      <aside class="w-full min-w-0 space-y-5 sm:sticky sm:top-28 no-print">
 
-        <!-- 1. 学校案内カード -->
+        <!-- ① イベント・キャンパスカレンダー（2026年9月〜12月切替 ＋ 開催予定ミニリスト） -->
         <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5">
-          <h3 class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-3">SCHOOL INFORMATION</h3>
-          <div class="flex items-center gap-3 mb-3">
-            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-brand-indigo to-indigo-800 text-white flex items-center justify-center font-mono font-bold text-sm shadow-2xs shrink-0">
+          <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+            <div>
+              <span class="text-[10px] font-mono font-bold text-brand-indigo uppercase tracking-wider block">EVENT CALENDAR</span>
+              <h3 id="cal-month-title" class="text-sm sm:text-base font-bold text-slate-900">2026年10月</h3>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="cal-prev-btn" onclick="changeCalendarMonth(-1)" aria-label="前月へ" class="w-8 h-8 rounded-lg border border-slate-200 hover:border-brand-indigo hover:bg-brand-indigoLight text-slate-600 hover:text-brand-indigo flex items-center justify-center text-xs font-bold transition disabled:opacity-35 disabled:pointer-events-none">
+                ◀
+              </button>
+              <button type="button" id="cal-next-btn" onclick="changeCalendarMonth(1)" aria-label="翌月へ" class="w-8 h-8 rounded-lg border border-slate-200 hover:border-brand-indigo hover:bg-brand-indigoLight text-slate-600 hover:text-brand-indigo flex items-center justify-center text-xs font-bold transition disabled:opacity-35 disabled:pointer-events-none">
+                ▶
+              </button>
+            </div>
+          </div>
+
+          <!-- 曜日ヘッダー -->
+          <div class="grid grid-cols-7 text-center text-[11px] font-bold mb-1.5">
+            <span class="text-rose-500">日</span>
+            <span class="text-slate-500">月</span>
+            <span class="text-slate-500">火</span>
+            <span class="text-slate-500">水</span>
+            <span class="text-slate-500">木</span>
+            <span class="text-slate-500">金</span>
+            <span class="text-sky-600">土</span>
+          </div>
+
+          <!-- カレンダー日付グリッド（JSで動的生成） -->
+          <div id="cal-days-grid" class="grid grid-cols-7 gap-1 text-center text-xs"></div>
+
+          <!-- 凡例 -->
+          <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-brand-indigo inline-block"></span>
+              <span>イベント・行事</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
+              <span>学内告知・案内</span>
+            </span>
+          </div>
+
+          <!-- 選択日詳細プレビューパネル -->
+          <div id="cal-selected-panel" class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+            <!-- JSで選択日の予定を表示 -->
+          </div>
+
+          <!-- 選択月の開催予定ミニリスト -->
+          <div class="mt-3.5 pt-3 border-t border-slate-100">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold text-slate-700">今月のスケジュール一覧</span>
+              <span id="cal-month-count" class="text-[10px] font-mono text-brand-indigo font-bold"></span>
+            </div>
+            <div id="cal-month-list" class="space-y-1.5">
+              <!-- JSで当月イベント一覧を描画 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- ② 学校案内・本校舎フロアガイドカード -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5">
+          <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+            <div>
+              <span class="text-[10px] font-mono font-bold text-brand-indigo uppercase tracking-wider block">CAMPUS FLOOR GUIDE</span>
+              <h3 class="text-sm font-bold text-slate-900">学校案内・本校舎フロアガイド</h3>
+            </div>
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-indigo to-indigo-800 text-white flex items-center justify-center font-mono font-bold text-xs shadow-2xs shrink-0">
               HCS
             </div>
-            <div>
-              <p class="font-bold text-slate-900 text-sm">情報システム専門学校</p>
-              <p class="text-xs text-brand-indigo font-semibold">学校法人HCS学園（1968年創立）</p>
-            </div>
           </div>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            受付は<strong>本校舎1階 エントランスホール</strong>です。体験授業は本校舎3階PC実習室、昼休み開放は本校舎7階図書室、午後見学は本校舎5階ネットワーク実習室にて行います。
-          </p>
-        </div>
 
-        <!-- 2. カテゴリ一覧 -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5">
-          <h3 class="text-sm font-bold text-slate-900 pb-2.5 mb-3 border-b border-slate-200 flex items-center justify-between">
-            <span>カテゴリ一覧</span>
-            <span class="text-[10px] font-mono text-slate-400">CATEGORIES</span>
-          </h3>
-          <ul class="space-y-1.5 text-xs text-slate-600">
-            <li>
-              <button type="button" onclick="navigateTo('events')" class="w-full flex justify-between items-center py-1.5 px-2 -mx-2 rounded-lg hover:bg-brand-indigoLight hover:text-brand-indigo font-medium transition">
-                <span>イベント情報</span>
-                <span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-mono">2</span>
-              </button>
+          <p class="text-xs text-slate-600 leading-relaxed mb-3">
+            学校法人HCS学園 情報システム専門学校（1968年創立）。イベント当日は以下の各フロアにてプログラムを実施します。
+          </p>
+
+          <ul class="space-y-2 text-xs">
+            <li class="flex items-start gap-2.5 p-2 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="px-2 py-0.5 rounded bg-brand-indigo text-white font-mono font-bold text-[10px] shrink-0 mt-0.5">7F</span>
+              <div>
+                <p class="font-bold text-slate-800">図書室・学生ラウンジ</p>
+                <p class="text-[11px] text-slate-500">専門書・資格対策本・アーカイブ資料保管庫エリア</p>
+              </div>
             </li>
-            <li>
-              <button type="button" onclick="openArticle('archive-migration')" class="w-full flex justify-between items-center py-1.5 px-2 -mx-2 rounded-lg hover:bg-slate-50 hover:text-brand-indigo transition">
-                <span>学内情報・アーカイブ</span>
-                <span class="bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-mono">1</span>
-              </button>
+            <li class="flex items-start gap-2.5 p-2 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="px-2 py-0.5 rounded bg-sky-600 text-white font-mono font-bold text-[10px] shrink-0 mt-0.5">5F</span>
+              <div>
+                <p class="font-bold text-slate-800">ネットワーク実習室</p>
+                <p class="text-[11px] text-slate-500">サーバーラック・セキュリティ演習・CTF実習環境</p>
+              </div>
             </li>
-            <li>
-              <button type="button" onclick="openArticle('library-autumn')" class="w-full flex justify-between items-center py-1.5 px-2 -mx-2 rounded-lg hover:bg-slate-50 hover:text-brand-indigo transition">
-                <span>キャンパス・図書室</span>
-                <span class="bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-mono">1</span>
-              </button>
+            <li class="flex items-start gap-2.5 p-2 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-mono font-bold text-[10px] shrink-0 mt-0.5">3F</span>
+              <div>
+                <p class="font-bold text-slate-800">PC実習室・先端デジタル工房</p>
+                <p class="text-[11px] text-slate-500">プログラミング開発端末・3Dプリンタ造形設備</p>
+              </div>
+            </li>
+            <li class="flex items-start gap-2.5 p-2 rounded-xl bg-indigo-50/70 border border-indigo-100">
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-white font-mono font-bold text-[10px] shrink-0 mt-0.5">1F</span>
+              <div>
+                <p class="font-bold text-slate-900">エントランスホール（総合受付）</p>
+                <p class="text-[11px] text-slate-600">オープンキャンパス集合場所・入学相談窓口</p>
+              </div>
             </li>
           </ul>
-        </div>
-
-        <!-- 3. 注目キーワードタグ -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5">
-          <h3 class="text-sm font-bold text-slate-900 pb-2.5 mb-3 border-b border-slate-200 flex items-center justify-between">
-            <span>注目キーワードタグ</span>
-            <span class="text-[10px] font-mono text-slate-400">KEYWORDS</span>
-          </h3>
-          <div class="flex flex-wrap gap-1.5 text-xs">
-            <button type="button" onclick="runKeywordSearch('オープンキャンパス')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-indigoLight text-slate-700 hover:text-brand-indigo font-medium transition">#オープンキャンパス</button>
-            <button type="button" onclick="runKeywordSearch('アーカイブ')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-indigoLight text-slate-700 hover:text-brand-indigo font-medium transition">#アーカイブ</button>
-            <button type="button" onclick="runKeywordSearch('4号館')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-indigoLight text-slate-700 hover:text-brand-indigo font-medium transition">#4号館</button>
-            <button type="button" onclick="runKeywordSearch('図書室')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-indigoLight text-slate-700 hover:text-brand-indigo font-medium transition">#図書室</button>
-            <button type="button" onclick="runKeywordSearch('対象範囲')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-indigoLight text-slate-700 hover:text-brand-indigo font-medium transition">#対象範囲</button>
-          </div>
         </div>
 
       </aside>
@@ -604,7 +966,7 @@
 
   <!-- 5. フッター -->
   <footer class="bg-slate-900 text-slate-400 text-xs py-7 px-4 mt-auto no-print">
-    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
       <div class="space-y-1">
         <p class="font-bold text-slate-200 text-sm">学校法人HCS学園 情報システム専門学校（HCS）</p>
         <p>1968年創立・次世代のITエンジニアを育成する実践教育機関</p>
@@ -615,7 +977,7 @@
         <button type="button" onclick="navigateTo('about')" class="hover:text-white transition">学校概要</button>
       </div>
     </div>
-    <div class="max-w-5xl mx-auto mt-5 pt-4 border-t border-slate-800 text-[11px] text-slate-500 flex flex-col sm:flex-row justify-between gap-2">
+    <div class="max-w-6xl mx-auto mt-5 pt-4 border-t border-slate-800 text-[11px] text-slate-500 flex flex-col sm:flex-row justify-between gap-2">
       <p>&copy; 1968-2026 HCS Academy of Information Systems. All Rights Reserved.</p>
       <p>Official Campus Website</p>
     </div>
@@ -628,13 +990,14 @@
   </div>
 
   <script>
-    // 記事データ一覧
+    // 記事データ一覧（全15記事：イベント情報一覧13件＋詳細資料・キャンパス記事2件）
     const ARTICLES = [
       {
         id: 'oc-2026-10',
         category: 'イベント',
         badgeClass: 'bg-brand-indigoLight text-brand-indigo border-indigo-200',
         date: '2026年10月10日',
+        eventName: '10月度 オープンキャンパス',
         title: '10月度 オープンキャンパス開催のお知らせ（体験授業・施設見学）',
         summary: '受付開始（〜10:30・本校舎1階エントランスホール）、情報システム科体験授業（11:00〜）、本校舎7階図書室開放、本校舎5階ネットワーク実習室見学を実施します。',
         url: 'https://www.hcs-academy.example.jp/events/oc-2026-10',
@@ -744,14 +1107,71 @@
         `
       },
       {
-        id: 'archive-migration',
+        id: 'sports-festival-2026',
+        category: '学校行事',
+        badgeClass: 'bg-orange-50 text-orange-700 border-orange-200',
+        date: '2026年10月17日',
+        eventName: '運動会（HCSスポーツフェスティバル2026）',
+        title: '運動会（HCSスポーツフェスティバル2026）開催のお知らせ',
+        summary: '学年・クラス対抗リレー、大縄跳び、玉入れ、eスポーツエキシビションなど、学科の垣根を越えて交流する秋の運動会を開催します。',
+        url: 'https://www.hcs-academy.example.jp/events/sports-festival-2026',
+        keywords: ['運動会', '体育祭', 'スポーツフェスティバル', 'リレー', '大縄跳び', '玉入れ', 'eスポーツ', '学校行事'],
+        html: `
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-3">
+            <span class="bg-orange-50 text-orange-700 border border-orange-200 px-2.5 py-0.5 rounded-full font-semibold">
+              学校行事
+            </span>
+            <span class="text-slate-300">|</span>
+            <span class="font-medium text-slate-600">開催日：2026年10月17日（土）09:30〜15:30</span>
+            <span class="text-slate-300">|</span>
+            <span class="text-orange-700 font-bold">全学年参加</span>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 leading-snug pb-4 border-b border-slate-200">
+            運動会（HCSスポーツフェスティバル2026）
+          </h2>
+
+          <div class="my-5 rounded-xl bg-gradient-to-r from-orange-600 via-amber-600 to-orange-500 p-5 text-white">
+            <p class="text-[11px] font-mono text-orange-100 uppercase">HCS SPORTS FESTIVAL 2026</p>
+            <p class="text-base sm:text-lg font-bold mt-1">チーム一丸で優勝を目指せ！秋の全学対抗運動会</p>
+            <p class="text-xs text-orange-50 mt-1">会場：総合体育館アリーナ ＆ 本校舎特設会場</p>
+          </div>
+
+          <div class="space-y-5 text-sm leading-relaxed text-slate-700">
+            <p>
+              普段はパソコンに向かってプログラミングやシステム設計に取り組む学生たちが、思いきり体を動かして親睦を深める恒例行事「運動会（HCSスポーツフェスティバル2026）」を開催いたします。クラスごとのオリジナルTシャツを着用し、4チーム対抗戦で優勝トロフィーを競います。
+            </p>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-2 text-xs sm:text-sm">
+              <h3 class="font-bold text-slate-900">主な競技プログラム</h3>
+              <ul class="list-disc list-inside space-y-1.5 text-slate-700">
+                <li><strong>09:30〜10:00：</strong>開会式・選手宣誓・準備体操</li>
+                <li><strong>10:15〜12:00：</strong>午前競技（玉入れ・障害物競走・クラス対抗大縄跳び）</li>
+                <li><strong>13:00〜14:15：</strong>特別企画「チーム対抗 eスポーツエキシビションマッチ」</li>
+                <li><strong>14:30〜15:30：</strong>最終決戦！学年・学科選抜対抗リレー ＆ 表彰式</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mt-7 pt-5 border-t border-slate-200 flex flex-wrap items-center gap-2 no-print">
+            <button type="button" onclick="navigateTo('events')" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-indigo hover:text-brand-indigoDark bg-brand-indigoLight hover:bg-indigo-100 px-3.5 py-2.5 rounded-xl transition">
+              <span>← イベント情報一覧へ</span>
+            </button>
+            <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2.5 rounded-xl transition">
+              <span>ホームへ戻る</span>
+            </button>
+          </div>
+        `
+      },
+      {
+        id: 'archive-renewal',
         category: '学内情報',
         badgeClass: 'bg-amber-50 text-amber-700 border-amber-200',
         date: '2026年10月05日',
-        title: '学内アーカイブシステム刷新・サーバー移行について',
-        summary: '1968年の創立以来蓄積されてきた紙媒体の重要記録を保全・デジタル化するプロジェクトおよび統合アーカイブサーバー移行についてお知らせします。',
-        url: 'https://www.hcs-academy.example.jp/news/archive-migration',
-        keywords: ['アーカイブ', 'システム', 'サーバー', '移行', 'デジタル化', '対象範囲', '4号館', '調査報告書', '1968', '図書室', '保管庫'],
+        eventName: '学内アーカイブシステム刷新',
+        title: '学内アーカイブシステム刷新について',
+        summary: '1968年の創立以来蓄積されてきた紙媒体の重要記録を保全・デジタル化する学内アーカイブシステム刷新プロジェクトについてお知らせします。',
+        url: 'https://www.hcs-academy.example.jp/news/archive-renewal',
+        keywords: ['アーカイブ', 'システム刷新', 'デジタル化', 'スキャニング', '対象範囲', '旧校舎', '実験棟', '調査報告書', '1968', '図書室', '保管庫'],
         html: `
           <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-3">
             <span class="bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-0.5 rounded-full font-semibold">
@@ -764,43 +1184,118 @@
           </div>
 
           <h2 class="text-xl sm:text-2xl font-bold text-slate-900 leading-snug pb-4 border-b border-slate-200">
-            学内アーカイブシステム刷新・サーバー移行について
+            学内アーカイブシステム刷新について
           </h2>
 
           <div class="space-y-6 text-sm leading-relaxed text-slate-700 mt-5">
             <p>
-              学校法人HCS学園 情報システム専門学校（HCS）では、1968年の創立以来蓄積されてきた紙媒体の重要記録を長期保全し、学内での検索性・管理精度を向上させるため、<strong>学内アーカイブシステムの刷新および新サーバーへのデータ移行プロジェクト</strong>を実施いたします。
+              学校法人HCS学園 情報システム専門学校（HCS）では、1968年の創立以来蓄積されてきた紙媒体の重要記録を長期保全し、学内での検索性・管理精度を向上させるため、<strong>学内アーカイブシステムの刷新プロジェクト</strong>を実施いたします。
             </p>
 
             <!-- 控えめな青文字リンク（「対象範囲についてはこちら」※クリックで対象範囲の詳細ページへ遷移） -->
             <p class="text-slate-700">
-              本プロジェクトにおいてスキャニングおよび新サーバーへ登録される歴史的資料・施設記録の詳細については、<a href="#archive-scope" onclick="openArticle('archive-scope'); return false;" class="text-blue-600 hover:text-blue-800 underline underline-offset-2 cursor-pointer">対象範囲についてはこちら</a>よりご確認いただけます。
+              本プロジェクトにおいてスキャニングおよびデジタル化される歴史的資料・施設記録の詳細については、<a href="#archive-scope" onclick="openArticle('archive-scope'); return false;" class="text-blue-600 hover:text-blue-800 underline underline-offset-2 cursor-pointer">対象範囲についてはこちら</a>よりご確認いただけます。
             </p>
 
-            <!-- 移行スケジュール -->
+            <!-- 刷新工程スケジュール -->
             <section>
               <h3 class="text-base sm:text-lg font-bold text-slate-900 border-l-4 border-amber-500 pl-3 py-0.5 mb-3">
-                移行スケジュール
+                システム刷新・デジタル化工程
               </h3>
               <div class="overflow-hidden rounded-xl border border-slate-200">
                 <table class="w-full text-left border-collapse text-xs sm:text-sm">
                   <thead class="bg-slate-100 text-slate-700 border-b border-slate-200">
                     <tr>
                       <th class="py-3 px-4 font-mono font-bold w-36 sm:w-44">実施時期</th>
+                      <th class="py-3 px-4 font-bold">作業内容</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200">
+                    <tr>
+                      <td class="py-3.5 px-4 font-mono font-bold text-amber-800 align-top">2026年10月05日〜</td>
+                      <td class="py-3.5 px-4 text-slate-700">
+                        新アーカイブ管理データベース設計・メタデータ検索基盤の構築
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="py-3.5 px-4 font-mono font-bold text-amber-800 align-top">2026年10月中旬</td>
+                      <td class="py-3.5 px-4 text-slate-700">
+                        書庫・図書室保管庫からの紙媒体資料搬出および高精細スキャニング開始
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <div class="mt-7 pt-5 border-t border-slate-200 flex flex-wrap items-center gap-2 no-print">
+            <button type="button" onclick="navigateTo('events')" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-indigo hover:text-brand-indigoDark bg-brand-indigoLight hover:bg-indigo-100 px-3.5 py-2.5 rounded-xl transition">
+              <span>← イベント情報一覧へ</span>
+            </button>
+            <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2.5 rounded-xl transition">
+              <span>ホームへ戻る</span>
+            </button>
+          </div>
+        `
+      },
+      {
+        id: 'server-migration',
+        category: '学内情報',
+        badgeClass: 'bg-amber-50 text-amber-700 border-amber-200',
+        date: '2026年11月02日',
+        eventName: '統合アーカイブサーバー移行',
+        title: '統合アーカイブサーバー移行の実施について',
+        summary: 'デジタル化が完了した学内歴史資料および施設管理データの統合アーカイブサーバーへの本登録・システム切替作業についてご案内します。',
+        url: 'https://www.hcs-academy.example.jp/news/server-migration',
+        keywords: ['サーバー移行', '統合アーカイブサーバー', 'サーバー', '移行', '本登録', 'メンテナンス', 'システム管理室'],
+        html: `
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-3">
+            <span class="bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-0.5 rounded-full font-semibold">
+              学内情報
+            </span>
+            <span class="text-slate-300">|</span>
+            <span class="font-medium text-slate-600">実施日：2026年11月02日（月）</span>
+            <span class="text-slate-300">|</span>
+            <span class="text-slate-600 font-medium">発信：システム管理室</span>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 leading-snug pb-4 border-b border-slate-200">
+            統合アーカイブサーバー移行の実施について
+          </h2>
+
+          <div class="space-y-6 text-sm leading-relaxed text-slate-700 mt-5">
+            <p>
+              学内アーカイブシステム刷新に伴い、スキャニング・デジタル化が完了した各種記録データを<strong>統合アーカイブサーバー</strong>へ本登録し、旧ファイルサーバーからのデータ移行およびアクセス権限の切り替えを実施いたします。
+            </p>
+
+            <p class="text-slate-700">
+              新サーバーへ移行・登録される対象資料の一覧については、<a href="#archive-scope" onclick="openArticle('archive-scope'); return false;" class="text-blue-600 hover:text-blue-800 underline underline-offset-2 cursor-pointer">対象範囲についてはこちら</a>をご確認ください。
+            </p>
+
+            <section>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900 border-l-4 border-amber-500 pl-3 py-0.5 mb-3">
+                サーバー移行スケジュール
+              </h3>
+              <div class="overflow-hidden rounded-xl border border-slate-200">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                    <tr>
+                      <th class="py-3 px-4 font-mono font-bold w-36 sm:w-44">実施日時</th>
                       <th class="py-3 px-4 font-bold">作業工程</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-slate-200">
                     <tr>
-                      <td class="py-3.5 px-4 font-mono font-bold text-amber-800 align-top">2026年10月中旬</td>
+                      <td class="py-3.5 px-4 font-mono font-bold text-amber-800 align-top">2026年11月02日</td>
                       <td class="py-3.5 px-4 text-slate-700">
-                        書庫・図書室保管庫からの資料搬出およびスキャニング開始
+                        統合アーカイブサーバーへのデータ一括インポート・整合性検証
                       </td>
                     </tr>
                     <tr>
-                      <td class="py-3.5 px-4 font-mono font-bold text-amber-800 align-top">2026年11月</td>
+                      <td class="py-3.5 px-4 font-mono font-bold text-amber-800 align-top">2026年11月中旬</td>
                       <td class="py-3.5 px-4 text-slate-700">
-                        統合アーカイブサーバーへの本登録
+                        旧アーカイブサーバーの読み取り専用化および新システム本稼働開始
                       </td>
                     </tr>
                   </tbody>
@@ -824,10 +1319,11 @@
         category: '学内情報',
         badgeClass: 'bg-amber-50 text-amber-700 border-amber-200',
         date: '2026年10月05日',
+        eventName: '過去資料デジタル化・サーバー移行の対象範囲',
         title: '過去資料デジタル化・サーバー移行の対象範囲',
-        summary: 'これまで書庫および図書室保管庫にて紙媒体で管理されていた歴史的資料・施設管理記録（4号館関連の調査報告書等を含む）の移行対象一覧です。',
+        summary: 'これまで書庫および図書室保管庫にて紙媒体で管理されていた歴史的資料・施設管理記録（旧校舎・実験棟関連の調査報告書等を含む）の移行対象一覧です。',
         url: 'https://www.hcs-academy.example.jp/news/archive-migration/scope',
-        keywords: ['対象範囲', 'アーカイブ', 'デジタル化', 'サーバー', '移行', '4号館', '調査報告書', '1968', '書庫', '図書室保管庫'],
+        keywords: ['対象範囲', 'アーカイブ', 'デジタル化', 'サーバー', '移行', '旧校舎', '実験棟', '調査報告書', '1968', '書庫', '図書室保管庫'],
         html: `
           <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-3">
             <span class="bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-0.5 rounded-full font-semibold">
@@ -853,18 +1349,363 @@
               </p>
               <ul class="list-disc list-inside space-y-2 text-slate-700 pt-1">
                 <li>創立期（1968年〜）からの学校沿革・カリキュラム変遷記録</li>
-                <li>歴代校舎の施設点検記録および過去の施設管理記録（<strong>4号館関連の調査報告書等を含む</strong>）</li>
+                <li>歴代校舎の施設点検記録および過去の施設管理記録（<strong>旧校舎・実験棟関連の調査報告書等を含む</strong>）</li>
                 <li>教務・管理部門の保存期限満了前アーカイブ文書</li>
               </ul>
             </section>
           </div>
 
           <div class="mt-7 pt-5 border-t border-slate-200 flex flex-wrap items-center gap-2 no-print">
-            <button type="button" onclick="openArticle('archive-migration')" class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 hover:text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-3.5 py-2.5 rounded-xl transition">
-              <span>← 告知記事（学内アーカイブシステム刷新）へ戻る</span>
+            <button type="button" onclick="openArticle('archive-renewal')" class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 hover:text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-3.5 py-2.5 rounded-xl transition">
+              <span>← 学内アーカイブシステム刷新へ戻る</span>
+            </button>
+            <button type="button" onclick="openArticle('server-migration')" class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 hover:text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-3.5 py-2.5 rounded-xl transition">
+              <span>統合アーカイブサーバー移行へ</span>
             </button>
             <button type="button" onclick="navigateTo('events')" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-indigo hover:text-brand-indigoDark bg-brand-indigoLight hover:bg-indigo-100 px-3.5 py-2.5 rounded-xl transition">
               <span>イベント情報一覧へ</span>
+            </button>
+            <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2.5 rounded-xl transition">
+              <span>ホームへ戻る</span>
+            </button>
+          </div>
+        `
+      },
+      {
+        id: 'ctf-workshop-2026',
+        category: '特別講座',
+        badgeClass: 'bg-rose-50 text-rose-700 border-rose-200',
+        date: '2026年10月24日',
+        eventName: '情報セキュリティ特別講義＆実践CTF体験会',
+        title: '情報セキュリティ特別講義＆実践CTF体験会（初心者歓迎）',
+        summary: 'ホワイトハッカーの基礎知識からWebアプリケーションの脆弱性対策まで、本校舎5階ネットワーク実習室の演習環境を使って楽しく学べる体験イベントです。',
+        url: 'https://www.hcs-academy.example.jp/events/ctf-workshop-2026',
+        keywords: ['セキュリティ', 'CTF', 'ホワイトハッカー', 'ネットワーク実習室', '5階', '特別講義', '体験会'],
+        html: `
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-3">
+            <span class="bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full font-semibold">
+              特別講座
+            </span>
+            <span class="text-slate-300">|</span>
+            <span class="font-medium text-slate-600">開催日：2026年10月24日（土）13:00〜16:00</span>
+            <span class="text-slate-300">|</span>
+            <span class="text-slate-600 font-medium">会場：本校舎5階 ネットワーク実習室</span>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 leading-snug pb-4 border-b border-slate-200">
+            情報セキュリティ特別講義＆実践CTF体験会（初心者歓迎）
+          </h2>
+
+          <div class="space-y-5 text-sm leading-relaxed text-slate-700 mt-5">
+            <p>
+              近年ますます重要性を増すサイバーセキュリティ分野の入門イベントとして、情報システム科教員および現役セキュリティエンジニア講師による特別講義と、謎解き形式で技術を学ぶ「初心者向けCTF（Capture The Flag）体験会」を開催いたします。
+            </p>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-2 text-xs sm:text-sm">
+              <h3 class="font-bold text-slate-900">開催プログラム・詳細</h3>
+              <ul class="list-disc list-inside space-y-1.5 text-slate-700">
+                <li><strong>13:00〜13:50：</strong>特別講義「身近なWebサービスを守る情報セキュリティの基本」</li>
+                <li><strong>14:00〜15:30：</strong>実践CTF体験（暗号解読・通信ログ解析・認証突破防御演習）</li>
+                <li><strong>15:30〜16:00：</strong>解説セッション＆個別質問タイム（参加費無料・PC貸出あり）</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mt-7 pt-5 border-t border-slate-200 flex flex-wrap items-center gap-2 no-print">
+            <button type="button" onclick="navigateTo('events')" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-indigo hover:text-brand-indigoDark bg-brand-indigoLight hover:bg-indigo-100 px-3.5 py-2.5 rounded-xl transition">
+              <span>← イベント情報一覧へ</span>
+            </button>
+            <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2.5 rounded-xl transition">
+              <span>ホームへ戻る</span>
+            </button>
+          </div>
+        `
+      },
+      {
+        id: 'oc-2026-11',
+        category: 'イベント',
+        badgeClass: 'bg-brand-indigoLight text-brand-indigo border-indigo-200',
+        date: '2026年11月14日',
+        eventName: '11月度 秋のスペシャルオープンキャンパス',
+        title: '11月度 秋のスペシャルオープンキャンパス（AI・クラウド開発体験）',
+        summary: '本校舎3階PC実習室にてPythonを用いたAI画像認識・チャットボット開発を体験。在校生とのフリートークや個別入試相談も同時開催します。',
+        url: 'https://www.hcs-academy.example.jp/events/oc-2026-11',
+        keywords: ['11月度', 'オープンキャンパス', 'Python', 'AI', 'クラウド', 'プログラミング', '3階', 'PC実習室'],
+        html: `
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-3">
+            <span class="bg-brand-indigoLight text-brand-indigo border border-indigo-200 px-2.5 py-0.5 rounded-full font-semibold">
+              イベント
+            </span>
+            <span class="text-slate-300">|</span>
+            <span class="font-medium text-slate-600">開催日：2026年11月14日（土）10:30〜15:00</span>
+            <span class="text-slate-300">|</span>
+            <span class="text-slate-600 font-medium">集合：本校舎1階 エントランスホール</span>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 leading-snug pb-4 border-b border-slate-200">
+            11月度 秋のスペシャルオープンキャンパス（AI・クラウド開発体験）
+          </h2>
+
+          <div class="space-y-5 text-sm leading-relaxed text-slate-700 mt-5">
+            <p>
+              11月度のオープンキャンパスでは、プログラミング初心者でも基礎から楽しく取り組める「PythonによるAI画像判定・クラウド連携チャットボット開発体験」を実施いたします。在校生スタッフがマンツーマンでサポートしますので、パソコン操作に不安がある方も安心してご参加いただけます。
+            </p>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-2 text-xs sm:text-sm">
+              <h3 class="font-bold text-slate-900">当日の主なプログラム</h3>
+              <ul class="list-disc list-inside space-y-1.5 text-slate-700">
+                <li><strong>10:00〜10:30：</strong>受付開始（本校舎1階 エントランスホール）</li>
+                <li><strong>11:00〜12:30：</strong>体験授業「Pythonで作るAI・クラウド連携アプリ開発」（本校舎3階 PC実習室）</li>
+                <li><strong>13:15〜14:30：</strong>在校生座談会＆キャンパス施設見学ツアー（7階図書室・デジタル工房）</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mt-7 pt-5 border-t border-slate-200 flex flex-wrap items-center gap-2 no-print">
+            <button type="button" onclick="navigateTo('events')" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-indigo hover:text-brand-indigoDark bg-brand-indigoLight hover:bg-indigo-100 px-3.5 py-2.5 rounded-xl transition">
+              <span>← イベント情報一覧へ</span>
+            </button>
+            <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2.5 rounded-xl transition">
+              <span>ホームへ戻る</span>
+            </button>
+          </div>
+        `
+      },
+      {
+        id: 'evening-briefing-2026',
+        category: '説明会',
+        badgeClass: 'bg-violet-50 text-violet-700 border-violet-200',
+        date: '2026年11月21日',
+        eventName: '平日夜間・オンライン個別学校説明会',
+        title: '平日夜間・オンライン個別学校説明会（社会人・保護者対象）',
+        summary: '部活動帰りや社会人の方も参加しやすい18:30〜開催。来校対面（本校舎1階相談ブース）またはオンライン（Zoom）をお選びいただけます。',
+        url: 'https://www.hcs-academy.example.jp/events/evening-briefing-2026',
+        keywords: ['説明会', '夜間', 'オンライン', 'Zoom', '学費', '奨学金', '個別相談', '社会人', '保護者'],
+        html: `
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-3">
+            <span class="bg-violet-50 text-violet-700 border border-violet-200 px-2.5 py-0.5 rounded-full font-semibold">
+              説明会
+            </span>
+            <span class="text-slate-300">|</span>
+            <span class="font-medium text-slate-600">開催日：2026年11月21日（土）18:30〜20:00</span>
+            <span class="text-slate-300">|</span>
+            <span class="text-slate-600 font-medium">形式：来校対面 / Zoomオンライン</span>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 leading-snug pb-4 border-b border-slate-200">
+            平日夜間・オンライン個別学校説明会（社会人・保護者対象）
+          </h2>
+
+          <div class="space-y-5 text-sm leading-relaxed text-slate-700 mt-5">
+            <p>
+              昼間のオープンキャンパスへのご参加が難しい高校生・保護者様・社会人の方に向けて、18:30より30分単位の個別相談会を開催いたします。カリキュラム詳細や就職実績、学費サポート制度について入学相談室スタッフが丁寧にご案内します。
+            </p>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-2 text-xs sm:text-sm">
+              <h3 class="font-bold text-slate-900">開催枠（事前予約制・各回30分）</h3>
+              <ul class="list-disc list-inside space-y-1.5 text-slate-700">
+                <li><strong>第1部：</strong>18:30〜19:00 / <strong>第2部：</strong>19:00〜19:30 / <strong>第3部：</strong>19:30〜20:00</li>
+                <li>来校希望の方は本校舎1階エントランスホール受付までお越しください。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mt-7 pt-5 border-t border-slate-200 flex flex-wrap items-center gap-2 no-print">
+            <button type="button" onclick="navigateTo('events')" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-indigo hover:text-brand-indigoDark bg-brand-indigoLight hover:bg-indigo-100 px-3.5 py-2.5 rounded-xl transition">
+              <span>← イベント情報一覧へ</span>
+            </button>
+            <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2.5 rounded-xl transition">
+              <span>ホームへ戻る</span>
+            </button>
+          </div>
+        `
+      },
+      {
+        id: 'cloud-handson-2026',
+        category: '技術講座',
+        badgeClass: 'bg-sky-50 text-sky-700 border-sky-200',
+        date: '2026年11月28日',
+        eventName: 'クラウド基盤構築＆Linuxサーバー運用ハンズオン講座',
+        title: 'クラウド基盤構築＆Linuxサーバー運用ハンズオン講座',
+        summary: 'クラウド上に仮想サーバーを構築し、Webサーバー公開やアクセス権設定の仕組みを実践形式で習得するインフラエンジニア体験講座です。',
+        url: 'https://www.hcs-academy.example.jp/events/cloud-handson-2026',
+        keywords: ['クラウド', 'Linux', 'サーバー', 'ハンズオン', 'インフラ', 'ネットワーク実習室'],
+        html: `
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-3">
+            <span class="bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-0.5 rounded-full font-semibold">
+              技術講座
+            </span>
+            <span class="text-slate-300">|</span>
+            <span class="font-medium text-slate-600">開催日：2026年11月28日（土）13:30〜16:00</span>
+            <span class="text-slate-300">|</span>
+            <span class="text-slate-600 font-medium">会場：本校舎5階 ネットワーク実習室</span>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 leading-snug pb-4 border-b border-slate-200">
+            クラウド基盤構築＆Linuxサーバー運用ハンズオン講座
+          </h2>
+
+          <div class="space-y-5 text-sm leading-relaxed text-slate-700 mt-5">
+            <p>
+              現代のITインフラを支えるクラウド技術とLinuxサーバーの基礎を、実際のコマンド操作を通じて体験するハンズオン講座です。仮想マシンの立ち上げからファイアウォール設定、Webサーバー公開までの一連の流れを体感できます。
+            </p>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-2 text-xs sm:text-sm">
+              <h3 class="font-bold text-slate-900">体験内容</h3>
+              <ul class="list-disc list-inside space-y-1.5 text-slate-700">
+                <li>Linux基本コマンド操作とユーザー権限管理の実習</li>
+                <li>クラウド仮想サーバーの構築・Web公開テスト</li>
+                <li>学内サーバー設備およびネットワーク機器ラックの見学</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mt-7 pt-5 border-t border-slate-200 flex flex-wrap items-center gap-2 no-print">
+            <button type="button" onclick="navigateTo('events')" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-indigo hover:text-brand-indigoDark bg-brand-indigoLight hover:bg-indigo-100 px-3.5 py-2.5 rounded-xl transition">
+              <span>← イベント情報一覧へ</span>
+            </button>
+            <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2.5 rounded-xl transition">
+              <span>ホームへ戻る</span>
+            </button>
+          </div>
+        `
+      },
+      {
+        id: 'graduation-expo-2026',
+        category: '発表会',
+        badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        date: '2026年12月05日',
+        eventName: '2026年度 卒業制作・システム開発成果発表会',
+        title: '2026年度 卒業制作・システム開発成果発表会',
+        summary: '最終学年の学生チームが設計・開発したWebシステム、IoT連携アプリ、セキュリティ監視ツールのデモンストレーションを一般公開いたします。',
+        url: 'https://www.hcs-academy.example.jp/events/graduation-expo-2026',
+        keywords: ['卒業制作', '成果発表会', 'システム開発', 'IoT', 'Webシステム', 'デモ'],
+        html: `
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-3">
+            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full font-semibold">
+              発表会
+            </span>
+            <span class="text-slate-300">|</span>
+            <span class="font-medium text-slate-600">開催日：2026年12月05日（土）10:00〜15:30</span>
+            <span class="text-slate-300">|</span>
+            <span class="text-slate-600 font-medium">会場：本校舎 大講義室・各展示ブース</span>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 leading-snug pb-4 border-b border-slate-200">
+            2026年度 卒業制作・システム開発成果発表会
+          </h2>
+
+          <div class="space-y-5 text-sm leading-relaxed text-slate-700 mt-5">
+            <p>
+              情報システム科の集大成となる「卒業制作・システム開発成果発表会」を開催いたします。企画立案から要件定義、設計・実装・セキュリティ検証まで学生たちがチームで作り上げたオリジナルシステムを実機デモとともに発表します。高校生・保護者様・採用ご担当者様も自由にご見学いただけます。
+            </p>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-2 text-xs sm:text-sm">
+              <h3 class="font-bold text-slate-900">主な出展テーマ（予定）</h3>
+              <ul class="list-disc list-inside space-y-1.5 text-slate-700">
+                <li>学内施設混雑状況リアルタイム可視化Webシステム</li>
+                <li>不審アクセス検知・自動アラート通知セキュリティダッシュボード</li>
+                <li>IoTセンサー連携による省エネ空調・環境モニタリングアプリ</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mt-7 pt-5 border-t border-slate-200 flex flex-wrap items-center gap-2 no-print">
+            <button type="button" onclick="navigateTo('events')" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-indigo hover:text-brand-indigoDark bg-brand-indigoLight hover:bg-indigo-100 px-3.5 py-2.5 rounded-xl transition">
+              <span>← イベント情報一覧へ</span>
+            </button>
+            <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2.5 rounded-xl transition">
+              <span>ホームへ戻る</span>
+            </button>
+          </div>
+        `
+      },
+      {
+        id: 'ball-game-tournament-2026',
+        category: '学校行事',
+        badgeClass: 'bg-teal-50 text-teal-700 border-teal-200',
+        date: '2026年12月12日',
+        eventName: '球技大会（ウィンタースポーツ大会）',
+        title: '球技大会（ウィンタースポーツ大会）開催のお知らせ',
+        summary: 'フットサル・バスケットボール・卓球の3種目でクラス対抗トーナメントを実施！学生自治会主催の恒例スポーツイベントです。',
+        url: 'https://www.hcs-academy.example.jp/events/ball-game-tournament-2026',
+        keywords: ['球技大会', 'フットサル', 'バスケットボール', '卓球', 'スポーツ大会', '学校行事'],
+        html: `
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-3">
+            <span class="bg-teal-50 text-teal-700 border border-teal-200 px-2.5 py-0.5 rounded-full font-semibold">
+              学校行事
+            </span>
+            <span class="text-slate-300">|</span>
+            <span class="font-medium text-slate-600">開催日：2026年12月12日（土）10:00〜16:00</span>
+            <span class="text-slate-300">|</span>
+            <span class="text-teal-700 font-bold">学生自治会主催</span>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 leading-snug pb-4 border-b border-slate-200">
+            球技大会（ウィンタースポーツ大会）
+          </h2>
+
+          <div class="space-y-5 text-sm leading-relaxed text-slate-700 mt-5">
+            <p>
+              学生自治会企画による冬の人気行事「球技大会（ウィンタースポーツ大会）」を開催いたします。日頃の学習や卒業制作のリフレッシュとして、フットサル・バスケットボール・卓球の3種目で白熱のクラス対抗トーナメント戦を行います。
+            </p>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-2 text-xs sm:text-sm">
+              <h3 class="font-bold text-slate-900">実施種目・スケジュール</h3>
+              <ul class="list-disc list-inside space-y-1.5 text-slate-700">
+                <li><strong>種目：</strong>フットサル（5人制）・バスケットボール（3x3）・卓球（ダブルス）</li>
+                <li><strong>10:00〜12:30：</strong>予選リーグ戦</li>
+                <li><strong>13:30〜15:30：</strong>決勝トーナメント戦 ＆ 教員エキシビションマッチ</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mt-7 pt-5 border-t border-slate-200 flex flex-wrap items-center gap-2 no-print">
+            <button type="button" onclick="navigateTo('events')" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-indigo hover:text-brand-indigoDark bg-brand-indigoLight hover:bg-indigo-100 px-3.5 py-2.5 rounded-xl transition">
+              <span>← イベント情報一覧へ</span>
+            </button>
+            <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2.5 rounded-xl transition">
+              <span>ホームへ戻る</span>
+            </button>
+          </div>
+        `
+      },
+      {
+        id: 'oc-2026-12',
+        category: 'イベント',
+        badgeClass: 'bg-brand-indigoLight text-brand-indigo border-indigo-200',
+        date: '2026年12月19日',
+        eventName: '冬期オープンキャンパス＆特待生・推薦入試対策ガイダンス',
+        title: '冬期オープンキャンパス＆特待生・推薦入試対策ガイダンス',
+        summary: '2027年4月入学を検討されている方向けに、出願書類のポイント解説・面接対策セミナーおよび本校舎3階PC実習室・デジタル工房の見学ツアーを実施します。',
+        url: 'https://www.hcs-academy.example.jp/events/oc-2026-12',
+        keywords: ['冬期', 'オープンキャンパス', '特待生', '推薦入試', '入試対策', 'ガイダンス', 'デジタル工房'],
+        html: `
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-3">
+            <span class="bg-brand-indigoLight text-brand-indigo border border-indigo-200 px-2.5 py-0.5 rounded-full font-semibold">
+              イベント
+            </span>
+            <span class="text-slate-300">|</span>
+            <span class="font-medium text-slate-600">開催日：2026年12月19日（土）10:30〜14:30</span>
+            <span class="text-slate-300">|</span>
+            <span class="text-slate-600 font-medium">集合：本校舎1階 エントランスホール</span>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 leading-snug pb-4 border-b border-slate-200">
+            冬期オープンキャンパス＆特待生・推薦入試対策ガイダンス
+          </h2>
+
+          <div class="space-y-5 text-sm leading-relaxed text-slate-700 mt-5">
+            <p>
+              年内最後のオープンキャンパスとして、体験授業に加えて「特待生試験・推薦入試対策ガイダンス」を同時開催いたします。志望理由書の書き方や面接のポイントをわかりやすく解説するほか、機材アップデートが完了した本校舎3階・先端デジタル工房の見学も実施します。
+            </p>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-2 text-xs sm:text-sm">
+              <h3 class="font-bold text-slate-900">スケジュール概要</h3>
+              <ul class="list-disc list-inside space-y-1.5 text-slate-700">
+                <li><strong>10:30〜11:45：</strong>情報システム科 体験授業＆学科説明</li>
+                <li><strong>12:30〜13:20：</strong>特待生試験・推薦入試対策ガイダンス</li>
+                <li><strong>13:30〜14:30：</strong>本校舎3階・先端デジタル工房見学＆個別相談会</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mt-7 pt-5 border-t border-slate-200 flex flex-wrap items-center gap-2 no-print">
+            <button type="button" onclick="navigateTo('events')" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-indigo hover:text-brand-indigoDark bg-brand-indigoLight hover:bg-indigo-100 px-3.5 py-2.5 rounded-xl transition">
+              <span>← イベント情報一覧へ</span>
             </button>
             <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2.5 rounded-xl transition">
               <span>ホームへ戻る</span>
@@ -877,6 +1718,7 @@
         category: 'キャンパス',
         badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
         date: '2026年09月28日',
+        eventName: '本校舎7階 図書室・学習スペース秋期特別開放',
         title: '本校舎7階 図書室および学習スペースの秋期開館案内',
         summary: '本校舎7階の図書室および資料保管庫エリアの秋期開館スケジュールと、オープンキャンパス開催日の特別開放についてご案内します。',
         url: 'https://www.hcs-academy.example.jp/campus/library-autumn',
@@ -919,14 +1761,15 @@
         `
       },
       {
-        id: 'building4-update',
+        id: 'digital-lab-update',
         category: '実習施設',
         badgeClass: 'bg-sky-50 text-sky-700 border-sky-200',
         date: '2026年09月15日',
-        title: '4号館・先端デジタル工房の機材アップデート完了のお知らせ',
-        summary: '4号館先端デジタル実習棟の3Dプリンタおよび専用開発端末の機材アップデートが完了しました。10月度オープンキャンパスでも見学いただけます。',
-        url: 'https://www.hcs-academy.example.jp/campus/building4-update',
-        keywords: ['4号館', '先端デジタル工房', '実習施設', '実習室', '3Dプリンタ', '機材'],
+        eventName: '本校舎3階PC実習室・先端デジタル工房 設備公開体験',
+        title: '本校舎3階PC実習室・先端デジタル工房の機材アップデート完了のお知らせ',
+        summary: '本校舎3階の実習エリアにある3Dプリンタおよび専用開発端末の機材アップデートが完了しました。オープンキャンパスでも最新環境をご見学いただけます。',
+        url: 'https://www.hcs-academy.example.jp/campus/digital-lab-update',
+        keywords: ['本校舎3階', '先端デジタル工房', '実習施設', '実習室', '3Dプリンタ', '機材'],
         html: `
           <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-3">
             <span class="bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-0.5 rounded-full font-semibold">
@@ -935,25 +1778,28 @@
             <span class="text-slate-300">|</span>
             <span class="font-medium text-slate-600">掲載日：2026年09月15日</span>
             <span class="text-slate-300">|</span>
-            <span class="text-slate-600 font-medium">場所：4号館 実習室</span>
+            <span class="text-slate-600 font-medium">場所：本校舎3階 実習エリア</span>
           </div>
 
           <h2 class="text-xl sm:text-2xl font-bold text-slate-900 leading-snug pb-4 border-b border-slate-200">
-            4号館・先端デジタル工房の機材アップデート完了のお知らせ
+            本校舎3階PC実習室・先端デジタル工房の機材アップデート完了のお知らせ
           </h2>
 
           <div class="space-y-5 text-sm leading-relaxed text-slate-700 mt-5">
             <p>
-              4号館（先端デジタル実習棟）内の実習室において、3Dプリンタ造形システムおよび専用開発ワークステーションの機材アップデートが完了いたしました。
+              本校舎3階の実習エリア（先端デジタル工房）において、3Dプリンタ造形システムおよび専用開発ワークステーションの機材アップデートが完了いたしました。
             </p>
             <p>
-              10月10日（土）開催のオープンキャンパスでは、午後プログラム（14:00〜14:45）にて4号館実習室の見学ツアーを実施いたします。最新の実習環境をぜひ現地でご体感ください。
+              オープンキャンパスや各種体験講座でも、新しくなった開発環境・最新機材を実際にご覧いただけます。ぜひ現地で最新の学習設備をご体感ください。
             </p>
           </div>
 
-          <div class="mt-7 pt-5 border-t border-slate-200 flex justify-start no-print">
-            <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-brand-indigo bg-slate-100 hover:bg-brand-indigoLight px-4 py-2.5 rounded-xl transition">
-              <span>← ホームへ戻る</span>
+          <div class="mt-7 pt-5 border-t border-slate-200 flex flex-wrap items-center gap-2 no-print">
+            <button type="button" onclick="navigateTo('events')" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-indigo hover:text-brand-indigoDark bg-brand-indigoLight hover:bg-indigo-100 px-3.5 py-2.5 rounded-xl transition">
+              <span>← イベント情報一覧へ</span>
+            </button>
+            <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2.5 rounded-xl transition">
+              <span>ホームへ戻る</span>
             </button>
           </div>
         `
@@ -985,6 +1831,18 @@
         label: '10月度 オープンキャンパス詳細',
         badgeClass: 'bg-cyan-100 text-cyan-900 border border-cyan-300',
         dotClass: 'bg-cyan-600'
+      },
+      sports: {
+        bg: '#fff7ed',
+        label: '運動会・スポーツ行事',
+        badgeClass: 'bg-orange-100 text-orange-900 border border-orange-300',
+        dotClass: 'bg-orange-600'
+      },
+      festival: {
+        bg: '#fdf2f8',
+        label: '学校祭（HCS学園祭）',
+        badgeClass: 'bg-pink-100 text-pink-900 border border-pink-300',
+        dotClass: 'bg-pink-600'
       },
       about: {
         bg: '#f5f3ff',
@@ -1077,7 +1935,6 @@
 
       const headerHeight = header ? header.offsetHeight : 0;
       const targetY = bcBar.getBoundingClientRect().top + window.scrollY - headerHeight - 8;
-      // すでにコンテンツ上部付近を見ている場合は無理に動かさず、下にスクロールしていた場合のみコンテンツ先頭へ合わせる
       if (window.scrollY > targetY + 40) {
         window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' });
       }
@@ -1168,7 +2025,7 @@
         targetView.classList.remove('hidden');
         urlEl.innerText = 'https://www.hcs-academy.example.jp/events';
         updateBreadcrumb('イベント情報', null);
-        applyPageTheme('events', 'イベント情報一覧');
+        applyPageTheme('events', 'イベント情報一覧（全13件）');
         document.title = 'イベント情報一覧｜情報システム専門学校（HCS）';
       } else if (viewName === 'about') {
         targetView = document.getElementById('view-about');
@@ -1191,7 +2048,19 @@
       if (!target) return;
 
       hideAllViews();
-      updateActiveNav(target.id === 'oc-2026-10' ? 'events' : '');
+      const eventArticleIds = [
+        'oc-2026-10',
+        'sports-festival-2026',
+        'school-festival-2026',
+        'ctf-workshop-2026',
+        'oc-2026-11',
+        'evening-briefing-2026',
+        'cloud-handson-2026',
+        'graduation-expo-2026',
+        'ball-game-tournament-2026',
+        'oc-2026-12'
+      ];
+      updateActiveNav(eventArticleIds.includes(target.id) ? 'events' : '');
 
       const detailArticle = document.getElementById('view-article-detail');
       detailArticle.innerHTML = target.html;
@@ -1205,18 +2074,24 @@
       // 記事カテゴリに応じて背景テーマカラーを切り替え
       if (target.id === 'oc-2026-10') {
         applyPageTheme('opencampus', '10月度 オープンキャンパス詳細');
+      } else if (target.id === 'sports-festival-2026' || target.id === 'ball-game-tournament-2026') {
+        applyPageTheme('sports', target.eventName);
+      } else if (target.id === 'school-festival-2026') {
+        applyPageTheme('festival', target.eventName);
       } else if (target.id === 'archive-scope') {
         applyPageTheme('scope', 'アーカイブ移行・対象範囲一覧');
-      } else if (target.id === 'archive-migration') {
-        applyPageTheme('archive', '学内情報・アーカイブ');
+      } else if (target.id === 'archive-renewal' || target.id === 'server-migration') {
+        applyPageTheme('archive', target.eventName);
       } else if (target.id === 'library-autumn') {
         applyPageTheme('campus', 'キャンパス・図書室');
+      } else if (eventArticleIds.includes(target.id)) {
+        applyPageTheme('events', target.category + '詳細');
       } else {
         applyPageTheme('home', target.category);
       }
 
       document.getElementById('browser-url').innerText = target.url;
-      updateBreadcrumb(target.category, target.title);
+      updateBreadcrumb(target.category, target.eventName || target.title);
       document.title = target.title + '｜情報システム専門学校（HCS）';
 
       triggerTransitionEffect(detailArticle);
@@ -1252,17 +2127,6 @@
     }
 
     /**
-     * タグクリックからのサイト内検索ショートカット
-     */
-    function runKeywordSearch(keyword) {
-      const inputEl = document.getElementById('site-search-input');
-      if (inputEl) {
-        inputEl.value = keyword;
-      }
-      executeSearch(keyword);
-    }
-
-    /**
      * サイト内検索フォーム送信処理
      */
     function handleSiteSearch(e) {
@@ -1284,10 +2148,11 @@
       const qLower = rawQuery.toLowerCase();
       const matched = ARTICLES.filter(item => {
         const inTitle = item.title.toLowerCase().includes(qLower);
+        const inEventName = (item.eventName || '').toLowerCase().includes(qLower);
         const inSummary = item.summary.toLowerCase().includes(qLower);
         const inCategory = item.category.toLowerCase().includes(qLower);
         const inKeywords = item.keywords.some(kw => kw.toLowerCase().includes(qLower) || qLower.includes(kw.toLowerCase()));
-        return inTitle || inSummary || inCategory || inKeywords;
+        return inTitle || inEventName || inSummary || inCategory || inKeywords;
       });
 
       hideAllViews();
@@ -1317,7 +2182,7 @@
               <span class="text-brand-indigo font-bold group-hover:translate-x-0.5 transition-transform">記事を見る →</span>
             </div>
             <h3 class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-brand-indigo transition">
-              ${item.title}
+              ${item.eventName || item.title}
             </h3>
             <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
               ${item.summary}
@@ -1328,13 +2193,264 @@
         countEl.innerText = '0件一致しました。該当する記事は見つかりませんでした。';
         listEl.innerHTML = `
           <div class="py-8 text-center space-y-2 text-slate-600 text-xs sm:text-sm">
-            <p>別のキーワード（例：「オープンキャンパス」「アーカイブ」「4号館」「図書室」「対象範囲」）でお試しください。</p>
+            <p>別のキーワード（例：「運動会」「学校祭」「球技大会」「オープンキャンパス」「アーカイブ」「図書室」）でお試しください。</p>
           </div>
         `;
       }
 
       scrollToContentArea();
     }
+
+    /**
+     * 右サイドバー：イベントカレンダー管理（2026年9月〜12月）
+     */
+    const CALENDAR_MONTHS = [
+      { year: 2026, month: 9, label: '2026年9月' },
+      { year: 2026, month: 10, label: '2026年10月' },
+      { year: 2026, month: 11, label: '2026年11月' },
+      { year: 2026, month: 12, label: '2026年12月' }
+    ];
+
+    // カレンダー上のイベント日付マッピング（YYYY-MM-DD）
+    const CALENDAR_EVENTS = {
+      '2026-09-15': {
+        articleId: 'digital-lab-update',
+        type: 'notice',
+        shortTitle: '先端デジタル工房 設備公開体験'
+      },
+      '2026-09-28': {
+        articleId: 'library-autumn',
+        type: 'notice',
+        shortTitle: '本校舎7階 図書室 秋期特別開放'
+      },
+      '2026-10-05': {
+        articleId: 'archive-renewal',
+        type: 'notice',
+        shortTitle: '学内アーカイブシステム刷新'
+      },
+      '2026-10-10': {
+        articleId: 'oc-2026-10',
+        type: 'event',
+        shortTitle: '10月度 オープンキャンパス'
+      },
+      '2026-10-17': {
+        articleId: 'sports-festival-2026',
+        type: 'event',
+        shortTitle: '運動会（HCSスポーツフェスティバル2026）'
+      },
+      '2026-10-24': {
+        articleId: 'ctf-workshop-2026',
+        type: 'event',
+        shortTitle: '情報セキュリティ特別講義＆実践CTF体験会'
+      },
+      '2026-11-02': {
+        articleId: 'server-migration',
+        type: 'notice',
+        shortTitle: '統合アーカイブサーバー移行'
+      },
+      '2026-11-07': {
+        articleId: 'school-festival-2026',
+        type: 'event',
+        shortTitle: '学校祭（HCS学園祭2026）'
+      },
+      '2026-11-14': {
+        articleId: 'oc-2026-11',
+        type: 'event',
+        shortTitle: '11月度 秋のスペシャルオープンキャンパス'
+      },
+      '2026-11-21': {
+        articleId: 'evening-briefing-2026',
+        type: 'event',
+        shortTitle: '平日夜間・オンライン個別学校説明会'
+      },
+      '2026-11-28': {
+        articleId: 'cloud-handson-2026',
+        type: 'event',
+        shortTitle: 'クラウド基盤＆Linux運用ハンズオン講座'
+      },
+      '2026-12-05': {
+        articleId: 'graduation-expo-2026',
+        type: 'event',
+        shortTitle: '2026年度 卒業制作・システム開発成果発表会'
+      },
+      '2026-12-12': {
+        articleId: 'ball-game-tournament-2026',
+        type: 'event',
+        shortTitle: '球技大会（ウィンタースポーツ大会）'
+      },
+      '2026-12-19': {
+        articleId: 'oc-2026-12',
+        type: 'event',
+        shortTitle: '冬期オープンキャンパス＆入試対策ガイダンス'
+      }
+    };
+
+    let currentCalIndex = 1; // 初期表示：2026年10月（index 1）
+    let selectedCalDate = '2026-10-10';
+
+    function padZero(num) {
+      return String(num).padStart(2, '0');
+    }
+
+    function changeCalendarMonth(delta) {
+      const nextIdx = currentCalIndex + delta;
+      if (nextIdx < 0 || nextIdx >= CALENDAR_MONTHS.length) return;
+      currentCalIndex = nextIdx;
+
+      // 切り替えた月の最初のイベント日をデフォルト選択
+      const target = CALENDAR_MONTHS[currentCalIndex];
+      const prefix = `${target.year}-${padZero(target.month)}-`;
+      const firstMatchKey = Object.keys(CALENDAR_EVENTS).find(k => k.startsWith(prefix));
+      selectedCalDate = firstMatchKey || null;
+
+      renderCalendar();
+    }
+
+    function selectCalendarDate(dateKey, openImmediately) {
+      selectedCalDate = dateKey;
+      renderCalendar();
+      if (openImmediately && CALENDAR_EVENTS[dateKey]) {
+        openArticle(CALENDAR_EVENTS[dateKey].articleId);
+      }
+    }
+
+    function renderCalendar() {
+      const monthObj = CALENDAR_MONTHS[currentCalIndex];
+      const titleEl = document.getElementById('cal-month-title');
+      const prevBtn = document.getElementById('cal-prev-btn');
+      const nextBtn = document.getElementById('cal-next-btn');
+      const gridEl = document.getElementById('cal-days-grid');
+      const panelEl = document.getElementById('cal-selected-panel');
+      const countEl = document.getElementById('cal-month-count');
+      const listEl = document.getElementById('cal-month-list');
+
+      if (!monthObj || !gridEl || !panelEl) return;
+
+      if (titleEl) titleEl.innerText = monthObj.label;
+      if (prevBtn) prevBtn.disabled = currentCalIndex === 0;
+      if (nextBtn) nextBtn.disabled = currentCalIndex === CALENDAR_MONTHS.length - 1;
+
+      const firstDayOfWeek = new Date(monthObj.year, monthObj.month - 1, 1).getDay();
+      const daysInMonth = new Date(monthObj.year, monthObj.month, 0).getDate();
+
+      let cellsHtml = '';
+
+      // 月初の空白セル
+      for (let i = 0; i < firstDayOfWeek; i++) {
+        cellsHtml += `<div class="h-8"></div>`;
+      }
+
+      // 日付セル
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateKey = `${monthObj.year}-${padZero(monthObj.month)}-${padZero(day)}`;
+        const ev = CALENDAR_EVENTS[dateKey];
+        const isSelected = selectedCalDate === dateKey;
+        const dayOfWeek = (firstDayOfWeek + day - 1) % 7;
+
+        let textColor = 'text-slate-700';
+        if (dayOfWeek === 0) textColor = 'text-rose-600';
+        if (dayOfWeek === 6) textColor = 'text-sky-600';
+
+        if (ev) {
+          const isMainEvent = ev.type === 'event';
+          const baseBg = isMainEvent
+            ? 'bg-brand-indigoLight text-brand-indigoDark font-bold hover:bg-brand-indigo hover:text-white'
+            : 'bg-amber-50 text-amber-800 font-bold hover:bg-amber-500 hover:text-white';
+          const ringClass = isSelected ? 'ring-2 ring-brand-indigo ring-offset-1' : '';
+          const dotColor = isMainEvent ? 'bg-brand-indigo' : 'bg-amber-500';
+
+          cellsHtml += `
+            <button
+              type="button"
+              onclick="selectCalendarDate('${dateKey}', true)"
+              title="${monthObj.month}月${day}日：${ev.shortTitle}（クリックで詳細へ）"
+              class="h-8 rounded-lg flex flex-col items-center justify-center relative transition cursor-pointer ${baseBg} ${ringClass}"
+            >
+              <span class="leading-none">${day}</span>
+              <span class="w-1 h-1 rounded-full ${dotColor} mt-0.5"></span>
+            </button>
+          `;
+        } else {
+          const selectedPlain = isSelected ? 'bg-slate-200 font-bold' : 'hover:bg-slate-100';
+          cellsHtml += `
+            <button
+              type="button"
+              onclick="selectCalendarDate('${dateKey}', false)"
+              class="h-8 rounded-lg flex items-center justify-center transition ${textColor} ${selectedPlain}"
+            >
+              <span>${day}</span>
+            </button>
+          `;
+        }
+      }
+
+      gridEl.innerHTML = cellsHtml;
+
+      // 選択日または当月イベント案内パネル描画
+      const selectedEv = selectedCalDate ? CALENDAR_EVENTS[selectedCalDate] : null;
+      if (selectedEv) {
+        const parts = selectedCalDate.split('-');
+        const dateLabel = `${Number(parts[1])}月${Number(parts[2])}日`;
+        const badgeStyle = selectedEv.type === 'event'
+          ? 'bg-brand-indigo text-white'
+          : 'bg-amber-600 text-white';
+        const badgeText = selectedEv.type === 'event' ? 'イベント・行事' : '学内告知';
+
+        panelEl.innerHTML = `
+          <div class="flex items-center justify-between gap-1 mb-1">
+            <span class="font-mono font-bold text-slate-700">${dateLabel}</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeStyle}">${badgeText}</span>
+          </div>
+          <p class="font-bold text-slate-900 leading-snug mb-2">${selectedEv.shortTitle}</p>
+          <button
+            type="button"
+            onclick="openArticle('${selectedEv.articleId}')"
+            class="w-full py-1.5 px-2.5 rounded-lg bg-white hover:bg-brand-indigoLight text-brand-indigo border border-indigo-200 font-bold text-[11px] transition flex items-center justify-center gap-1"
+          >
+            <span>詳細ページを開く</span>
+            <span>→</span>
+          </button>
+        `;
+      } else {
+        const displayDate = selectedCalDate
+          ? `${Number(selectedCalDate.split('-')[1])}月${Number(selectedCalDate.split('-')[2])}日`
+          : monthObj.label;
+        panelEl.innerHTML = `
+          <p class="font-bold text-slate-700 mb-0.5">${displayDate}</p>
+          <p class="text-slate-500 text-[11px] leading-relaxed">予定されているイベントはありません。色付きの日付をクリックするとイベント詳細へ移動します。</p>
+        `;
+      }
+
+      // 選択月の開催予定ミニリスト描画
+      const prefix = `${monthObj.year}-${padZero(monthObj.month)}-`;
+      const monthEntries = Object.entries(CALENDAR_EVENTS).filter(([k]) => k.startsWith(prefix));
+      if (countEl) {
+        countEl.innerText = `${monthEntries.length}件`;
+      }
+      if (listEl) {
+        listEl.innerHTML = monthEntries.map(([dateKey, item]) => {
+          const dParts = dateKey.split('-');
+          const shortDate = `${Number(dParts[1])}/${Number(dParts[2])}`;
+          const dotCls = item.type === 'event' ? 'bg-brand-indigo' : 'bg-amber-500';
+          return `
+            <button
+              type="button"
+              onclick="openArticle('${item.articleId}')"
+              class="w-full text-left flex items-center gap-2 p-2 rounded-lg hover:bg-brand-indigoLight/60 transition group"
+            >
+              <span class="w-2 h-2 rounded-full ${dotCls} shrink-0"></span>
+              <span class="font-mono text-[11px] font-bold text-slate-500 shrink-0">${shortDate}</span>
+              <span class="text-[11px] font-medium text-slate-700 group-hover:text-brand-indigo truncate">${item.shortTitle}</span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    // 初期描画時にカレンダーを初期化
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCalendar();
+    });
 
     /**
      * トースト通知表示

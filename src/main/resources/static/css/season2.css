@@ -318,6 +318,7 @@ body {
   border-top: 1px solid rgba(30, 41, 59, 0.8);
   margin-top: 4px;
   line-height: 1.5;
+  white-space: pre-line;
 }
 
 /* ==========================================
