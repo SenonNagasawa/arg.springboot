@@ -613,7 +613,7 @@ function evaluateUserInput(rawText, currentStep) {
         { text: "消えた建物の名前（〇号館）を正確に答えるんだ。", delay: 850 }
       ],
       [
-        { text: "節穴か？ 2枚のマップを見比べれば一目でわかるはずだ。", delay: 800 },
+        { text: "2枚のマップを見比べれば一目でわかるはずだ。", delay: 800 },
         { text: "画像をタップして拡大し、昔のマップにだけ書かれている建物名を探せ。", delay: 900 }
       ]
     ];
@@ -651,12 +651,12 @@ function evaluateUserInput(rawText, currentStep) {
         { text: "写真をタップして拡大し、床のプリントの近くに置かれている器具をよく見ろ。", delay: 900 }
       ],
       [
-        { text: "見当違いだ。冬場の教室で使われていた暖房器具が映っているはずだ。", delay: 850 },
+        { text: "見当違いだ。冬場の教室で使われていた「モノ」が映っているはずだ。", delay: 850 },
         { text: "私が消し忘れて帰った「モノ」の名前をそのまま入力しろ。", delay: 850 }
       ],
       [
         { text: "それでは火事の原因にはならないな……。", delay: 800 },
-        { text: "調査写真の隅々まで拡大して、発火元になった家電製品を特定してみろ！", delay: 900 }
+        { text: "調査写真の隅々まで拡大して、発火元になった「モノ」を特定してみろ！", delay: 900 }
       ]
     ];
     return { sequence: pickRandom(wrongNazo2), nextStep: "NAZO_2_FIRE" };
@@ -700,7 +700,7 @@ function evaluateUserInput(rawText, currentStep) {
       ],
       [
         { text: `「${rawText}」ではない。もっと決定的な違和感が映り込んでいるだろう？`, delay: 800 },
-        { text: "空の天気か、周囲の建物の様子か……4枚を見比べれば気づくはずだ。", delay: 900 }
+        { text: "4枚を見比べれば気づくはずだ。", delay: 900 }
       ],
       [
         { text: "惜しい気もするが、それでは私のアリバイは崩せないな。", delay: 800 },
@@ -752,8 +752,8 @@ function evaluateUserInput(rawText, currentStep) {
     }
 
     const secondHint = state.foundReason === "weather"
-      ? "まだ2つ目を見抜けていないな。4号館の映像に映っている「周囲の建物やお店の様子」を他のカメラとよく見比べてみろ！"
-      : "まだ2つ目を見抜けていないな。4号館の映像の「空模様」や外の様子を他のカメラとよく見比べてみろ！";
+      ? "まだ2つ目を見抜けていないな。4号館の映像に映っている「建物」を他のカメラとよく見比べてみろ！"
+      : "まだ2つ目を見抜けていないな。4号館の映像の「外の様子」を他のカメラとよく見比べてみろ！";
     return {
       sequence: [{ text: secondHint, delay: 850 }],
       nextStep: "NAZO_3_2"
