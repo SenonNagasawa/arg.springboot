@@ -1,4 +1,6 @@
-// PWA: Service Worker を登録する（オフラインでも開けるようにする）
+// ==========================================
+// PWA: Service Worker 登録
+// ==========================================
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").catch(console.error);
@@ -6,56 +8,153 @@ if ("serviceWorker" in navigator) {
 }
 
 // ==========================================
-// 設定・テキストデータ（本番前に変更する）
+// 設定・テキストデータ（本番前にここを調整）
 // ==========================================
-const GOAL_ROOM_NAME = "PC室"; // ★当日のゴール部屋名に書き換えてください
-const GOAL_DEVICE_NAME = "HCS管理端末"; // ★当日の機材名に書き換えてください
-
-// ★金庫の暗証番号（仮）。本番の番号が決まったらここだけ書き換える
+const GOAL_ROOM_NAME = "PC室";
+const GOAL_DEVICE_NAME = "HCS管理端末（PC）";
 const SAFE_CODE = "1234";
-
-// ★最初に送るPDF（1ページ）を画像にしたもの（仮）。本番は static/images/ に置いて、ファイル名だけ書き換える
 const FIRST_IMAGE = "images/first-image.png";
+const PDF_FILE_NAME = "file_No1996.pdf";
 
-// ★謎の答え。決まったらここだけ書き換える
-// ・ひらがな/カタカナ、全角/半角、大文字/小文字、スペース、ローマ字の書き方（shi/si など）のちがいは気にしなくてよい
-// ・1つの答えに、書き方を何通りでも並べられる
-const ANSWER_ROOM = ["TOSHOSHITSU", "としょしつ", "図書室"]; // 最初の暗号の答え（図書室へ向かわせる）
-const ANSWER_ID = ["KURODA", "くろだ", "黒田"];              // ID（金庫に平文で書かれている。ゴール画面と同じ）
-const ANSWER_COMMAND = ["HCS1968FREE"];                      // コマンド（金庫の暗号文の答え。ゴール画面と同じ）
+// 正解キーワード（大文字・小文字・ひらがな・カタカナ・ローマ字揺れは自動吸収）
+const ANSWER_ROOM = ["TOSHOSHITSU", "としょしつ", "図書室"];
+const ANSWER_ID = ["KURODA", "くろだ", "黒田"];
+const ANSWER_CMD_100 = ["HCS1968FREE", "FREE"];       // 100%ルート
+const ANSWER_CMD_120 = ["HCS1968FREEZE", "FREEZE"];   // 120%ルート（真エンド）
 
-// チャットに表示する答え（ゴールで入力してもらう形）
 const SHOW_ID = "KURODA";
-const SHOW_COMMAND = "HCS1968FREE";
-
-const CLIENT_NAME = "Unknown";
-
-// 最初に送るメッセージ（上から順に、Unknown が1通ずつ送る。{ image: "..." } は画像のメッセージ）
-const FIRST_MESSAGES = [
-`……突然すまない。君に頼みたいことがある。
-
-実は先日、私の仲間が消息不明になってしまった。
-最後の連絡では、とある "PDF" だけ伝えられた。
-
-仲間の代わりに、その "PDF" から答えを探してほしい。
-これが、消えた仲間が残した "PDF" だ。`,
-{ image: FIRST_IMAGE },
-`体験授業の教室の中にある展示物を、よく観察してくれ。何かヒントがあるかもしれない。
-
-答えがわかったら、私に送信してほしい。`
-];
+const SHOW_CMD_100 = "HCS1968FREE";
+const SHOW_CMD_120 = "HCS1968FREEZE";
 
 // ==========================================
-// チャット状態管理
+// 状態管理
 // ==========================================
-const STORAGE_KEY = "oc_arg_chat_history_v5";   // 話の筋を変えたので、前の会話は使わない
-const PROGRESS_KEY = "oc_arg_progress_v3";
+const STORAGE_KEY = "oc_arg_chat_history_v6";
+const PROGRESS_KEY = "oc_arg_progress_v4";
 
 let chatHistory = [];
-// どこまで解いたか（開き直しても残る）
-let progress = { room: false, id: false, cmd: false };
+// cmdType: null | "100" | "120"
+let progress = { room: false, id: false, cmd: false, cmdType: null };
+let isBotTyping = false;
 
+// ==========================================
+// リアルタイム演出用スタイル自動注入（既読・入力中アニメ・アイコン）
+// ==========================================
+function injectLiveChatStyles() {
+  if (document.getElementById("live-chat-enhancements")) return;
+  const style = document.createElement("style");
+  style.id = "live-chat-enhancements";
+  style.textContent = `
+    .msg-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 11px;
+      color: #64748b;
+    }
+    .msg--user .msg-meta-row {
+      justify-content: flex-end;
+    }
+    .msg-read-badge {
+      color: #38bdf8;
+      font-weight: 700;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .msg-read-badge.is-read {
+      opacity: 1;
+    }
+    .client-header-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .client-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: monospace;
+      background: #064e3b;
+      color: #34d399;
+      border: 1px solid #059669;
+      flex-shrink: 0;
+    }
+    .client-avatar.alert {
+      background: #450a0a;
+      color: #f87171;
+      border-color: #dc2626;
+    }
+    .typing-indicator-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      margin: 4px 0;
+      font-size: 12px;
+      color: #94a3b8;
+      animation: fadeInMsg 0.2s ease-out;
+    }
+    .typing-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #1e293b;
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+    }
+    .typing-dots span {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #38bdf8;
+      animation: typingBounce 1.2s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingBounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+      30% { transform: translateY(-4px); opacity: 1; }
+    }
+    @keyframes fadeInMsg {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-animate {
+      animation: fadeInMsg 0.25s ease-out forwards;
+    }
+  `;
+  document.head.appendChild(style);
+}
+
+// ==========================================
+// キャラクター状態（進行度で名前・アイコンが変化）
+// ==========================================
+function getClientIdentity() {
+  if (progress.cmdType === "120") {
+    return { name: "KURODA（動揺中）", avatar: "!", alert: true };
+  }
+  if (progress.id) {
+    return { name: "依頼人（ID: KURODA確認済）", avatar: "K", alert: false };
+  }
+  if (progress.room) {
+    return { name: "依頼人（匿名回線・接続中）", avatar: "?", alert: false };
+  }
+  return { name: "Unknown", avatar: "U", alert: false };
+}
+
+// ==========================================
+// 初期化・保存・リセット
+// ==========================================
 function loadChat() {
+  injectLiveChatStyles();
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     chatHistory = Array.isArray(saved) ? saved : [];
@@ -64,37 +163,49 @@ function loadChat() {
   }
   try {
     const p = JSON.parse(localStorage.getItem(PROGRESS_KEY));
-    if (p) progress = { room: !!p.room, id: !!p.id, cmd: !!p.cmd };
-  } catch (e) { /* 読めなければ最初から */ }
+    if (p) {
+      progress = {
+        room: !!p.room,
+        id: !!p.id,
+        cmd: !!p.cmd,
+        cmdType: p.cmdType || null
+      };
+    }
+  } catch (e) { /* ignore */ }
 
   if (chatHistory.length === 0) {
-    addFirstMessages();   // 最初のメッセージ（時刻は開いたときの時刻）
+    playFirstMessages();
+  } else {
+    updatePhase();
+    renderChat();
   }
-  updatePhase();
-  renderChat();
 }
 
-function addFirstMessages() {
-  FIRST_MESSAGES.forEach((m) => {
-    if (typeof m === "string") addMessage("client", m);
-    else addMessage("client", "", m.image);
-  });
+function playFirstMessages() {
+  const sequence = [
+    { text: "……突然すまない。今、繋がっているか？", delay: 600 },
+    { text: "説明している時間がなくてな。実は数日前から、この学校に潜り込んでいた私の「仲間」と急に連絡が取れなくなったんだ。\n奴が最後に残した通信には、このPDFファイルが1つ添付されていただけだった……", delay: 1100 },
+    { image: FIRST_IMAGE, delay: 800 },
+    { text: "体験授業の教室の中にある「展示物」を、さりげなく観察してくれ。奴が残した暗号を解くカギがそこにあるはずだ。\n\n答えがわかったら、すぐここに送ってくれ。", delay: 1200 }
+  ];
+  sendBotSequence(sequence);
 }
 
 function saveChat() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(chatHistory));
     localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
-  } catch (e) { /* 保存できなくても動く */ }
+  } catch (e) { /* ignore */ }
 }
 
 function resetChat() {
   if (confirm("会話履歴を初期状態に戻しますか？")) {
     chatHistory = [];
-    progress = { room: false, id: false, cmd: false };
-    addFirstMessages();
-    updatePhase();
+    progress = { room: false, id: false, cmd: false, cmdType: null };
+    saveChat();
     renderChat();
+    updatePhase();
+    playFirstMessages();
   }
 }
 
@@ -103,24 +214,22 @@ function getCurrentTimeStr() {
   return String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
 }
 
-function addMessage(sender, text, image) {
-  const name = sender === "client" ? CLIENT_NAME : "";
-  const msg = { sender, name, text, time: getCurrentTimeStr() };
-  if (image) msg.image = image;
-  chatHistory.push(msg);
-  saveChat();
-}
-
-// 進み具合から Phase の表示を決める（開き直しても同じ表示になる）
 function updatePhase() {
+  const phaseEl = document.getElementById("mission-phase");
+  if (!phaseEl) return;
   let label = "Phase 1: 暗号解読中";
-  if (progress.id && progress.cmd) label = "Phase 3: ログイン待機";
-  else if (progress.room || progress.id || progress.cmd) label = "Phase 2: 金庫調査中";
-  document.getElementById("mission-phase").textContent = label;
+  if (progress.id && progress.cmd) {
+    label = progress.cmdType === "120"
+      ? "Phase 3: 緊急凍結コマンド検知"
+      : "Phase 3: 制限解除準備完了";
+  } else if (progress.room || progress.id || progress.cmd) {
+    label = "Phase 2: 金庫調査中";
+  }
+  phaseEl.textContent = label;
 }
 
 // ==========================================
-// 表示（文字は textContent で入れる → HTMLとして解釈されない）
+// DOM生成・描画（textContent使用で安全）
 // ==========================================
 function makeEl(tag, className, text) {
   const el = document.createElement(tag);
@@ -129,7 +238,6 @@ function makeEl(tag, className, text) {
   return el;
 }
 
-// 文中の URL は、タップで開けるリンクにする（textContent / createElement だけで作るので安全）
 function makeBubble(text) {
   const bubble = makeEl("div", "msg-bubble");
   text.split(/(https?:\/\/[^\s]+)/g).forEach((part) => {
@@ -138,9 +246,7 @@ function makeBubble(text) {
       a.href = part;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
-      a.style.color = "inherit";
-      a.style.textDecoration = "underline";
-      a.style.wordBreak = "break-all";
+      a.style.cssText = "color:inherit;text-decoration:underline;word-break:break-all;";
       bubble.appendChild(a);
     } else if (part) {
       bubble.appendChild(document.createTextNode(part));
@@ -148,9 +254,6 @@ function makeBubble(text) {
   });
   return bubble;
 }
-
-// PDFのメッセージ（ファイルのカード。タップすると、PDFビューアー風に開く）
-const PDF_FILE_NAME = "file_No1996.pdf";
 
 function makePdfBubble(src) {
   const bubble = makeEl("div", "msg-bubble");
@@ -162,7 +265,7 @@ function makePdfBubble(src) {
   const info = document.createElement("div");
   const name = makeEl("div", "", PDF_FILE_NAME);
   name.style.cssText = "font-weight:700;word-break:break-all;";
-  const meta = makeEl("div", "", "PDF・1ページ　タップして開く");
+  const meta = makeEl("div", "", "PDF・1ページ タップして開く");
   meta.style.cssText = "font-size:12px;opacity:.7;margin-top:2px;";
   info.append(name, meta);
   card.append(icon, info);
@@ -189,7 +292,6 @@ function openPdfViewer(src) {
   title.style.cssText = "flex:1;min-width:0;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
   bar.append(close, title);
 
-  // ページ表示エリア（白い紙のように見せる。拡大・縮小もできる）
   const area = document.createElement("div");
   area.style.cssText = "flex:1;overflow:auto;padding:16px;display:flex;justify-content:center;align-items:flex-start;touch-action:pan-x pan-y pinch-zoom;";
   const page = document.createElement("img");
@@ -205,7 +307,7 @@ function openPdfViewer(src) {
   close.addEventListener("click", () => history.back());
   document.body.appendChild(overlay);
   pdfViewerEl = overlay;
-  history.pushState({ pdfViewer: true }, "");   // 戻る操作でも閉じられるようにする
+  history.pushState({ pdfViewer: true }, "");
 }
 
 function closePdfViewer() {
@@ -217,15 +319,25 @@ function closePdfViewer() {
 window.addEventListener("popstate", closePdfViewer);
 
 function makeMessageEl(msg) {
-  // 見た目は css/style.css の .msg--user / .msg--client で決まる
   const wrapper = makeEl("div", `msg msg--${msg.sender}`);
   if (msg.sender !== "user") {
-    wrapper.append(makeEl("span", "msg-name", msg.name));
+    const headerRow = makeEl("div", "client-header-row");
+    const avatar = makeEl("span", `client-avatar ${msg.alert ? "alert" : ""}`, msg.avatar || "U");
+    const nameEl = makeEl("span", "msg-name", msg.name);
+    headerRow.append(avatar, nameEl);
+    wrapper.appendChild(headerRow);
   }
-  wrapper.append(
-    msg.image ? makePdfBubble(msg.image) : makeBubble(msg.text),
-    makeEl("span", "msg-time", msg.time)
-  );
+
+  wrapper.appendChild(msg.image ? makePdfBubble(msg.image) : makeBubble(msg.text));
+
+  const metaRow = makeEl("div", "msg-meta-row");
+  if (msg.sender === "user") {
+    const readEl = makeEl("span", `msg-read-badge ${msg.read ? "is-read" : ""}`, "既読");
+    metaRow.appendChild(readEl);
+  }
+  metaRow.appendChild(makeEl("span", "msg-time", msg.time));
+  wrapper.appendChild(metaRow);
+
   return wrapper;
 }
 
@@ -236,42 +348,89 @@ function renderChat() {
   container.scrollTop = container.scrollHeight;
 }
 
-// 新しい1通だけを、アニメーションつきで足す
-function appendMessage(sender, text) {
-  addMessage(sender, text);
+// ==========================================
+// タイピングインジケーター＆分割連続送信エンジン
+// ==========================================
+function showTypingIndicator() {
   const container = document.getElementById("chat-messages");
-  const el = makeMessageEl(chatHistory[chatHistory.length - 1]);
-  el.classList.add("msg-animate");
-  container.appendChild(el);
+  removeTypingIndicator();
+  const idInfo = getClientIdentity();
+  const wrap = makeEl("div", "typing-indicator-wrap");
+  wrap.id = "bot-typing-indicator";
+  const dots = document.createElement("div");
+  dots.className = "typing-dots";
+  dots.innerHTML = "<span></span><span></span><span></span>";
+  const label = makeEl("span", "", `${idInfo.name} が入力中...`);
+  wrap.append(dots, label);
+  container.appendChild(wrap);
   container.scrollTop = container.scrollHeight;
 }
 
+function removeTypingIndicator() {
+  const existing = document.getElementById("bot-typing-indicator");
+  if (existing) existing.remove();
+}
+
+function appendSingleMessage(sender, text, image = null) {
+  const idInfo = getClientIdentity();
+  const msg = {
+    sender,
+    name: sender === "client" ? idInfo.name : "",
+    avatar: sender === "client" ? idInfo.avatar : "",
+    alert: sender === "client" ? idInfo.alert : false,
+    text: text || "",
+    time: getCurrentTimeStr(),
+    read: false
+  };
+  if (image) msg.image = image;
+  chatHistory.push(msg);
+  saveChat();
+
+  const container = document.getElementById("chat-messages");
+  const el = makeMessageEl(msg);
+  el.classList.add("msg-animate");
+  container.appendChild(el);
+  container.scrollTop = container.scrollHeight;
+  return { msg, el };
+}
+
+// 複数の吹き出しを「入力中…」を挟みながら順番に送信する
+async function sendBotSequence(messages) {
+  isBotTyping = true;
+  for (let i = 0; i < messages.length; i++) {
+    const item = typeof messages[i] === "string"
+      ? { text: messages[i], delay: 950 }
+      : messages[i];
+
+    showTypingIndicator();
+    await new Promise((r) => setTimeout(r, item.delay || 950));
+    removeTypingIndicator();
+    appendSingleMessage("client", item.text || "", item.image || null);
+  }
+  isBotTyping = false;
+  updatePhase();
+}
+
 // ==========================================
-// キーワード正誤判定ロジック
+// キーワード正規化・表記ゆれ・ローマ字相槌吸収
 // ==========================================
-// 全角→半角、英字→小文字、カタカナ→ひらがな、スペースを消す
 function normalizeText(text) {
   return text
     .normalize("NFKC")
     .toLowerCase()
-    .replace(/\s+/g, "")
+    .replace(/[\s 、。！？!?,.-]+/g, "")
     .replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
 }
 
-function has(text, words) {
-  return words.some((w) => text.includes(w));
-}
-
-// ローマ字の書き方のちがいをそろえる（sh/sy→s、tsu→tu、nn→n）
-// 例：toshoshitsu / tosyositu → tosositu、haninntaiho → hanintaiho
 function looseRomaji(text) {
   return text
     .replace(/sh|sy/g, "s")
+    .replace(/ch|ty|cy/g, "t")
     .replace(/tsu/g, "tu")
+    .replace(/fu/g, "hu")
     .replace(/n+/g, "n");
 }
 
-// 送られた文に、答えのどれかが入っているか
 function matches(t, answers) {
   const r = looseRomaji(t);
   return answers.some((a) => {
@@ -280,171 +439,266 @@ function matches(t, answers) {
   });
 }
 
-// 送られた文に、言葉のどれかが入っているか（会話の返事用）
 function hasWord(t, words) {
-  return words.some((w) => t.includes(normalizeText(w)));
+  const r = looseRomaji(t);
+  return words.some((w) => {
+    const n = normalizeText(w);
+    return t.includes(n) || r.includes(looseRomaji(n));
+  });
 }
 
-function makeReply(rawText) {
+function pickRandom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+// ==========================================
+// 会話ロジック（配列で返すと自動で分割連続送信される）
+// ==========================================
+function makeReplySteps(rawText) {
   const t = normalizeText(rawText);
+
   const hitId = matches(t, ANSWER_ID);
-  const hitCmd = matches(t, ANSWER_COMMAND);
+  // 120%（FREEZE）を先に判定する（"free" が "freeze" に部分一致するため）
+  const hitCmd120 = matches(t, ANSWER_CMD_120);
+  const hitCmd100 = !hitCmd120 && matches(t, ANSWER_CMD_100);
 
-  // 1. ID・コマンド（どちらを先に送ってもよい）
-  if (hitId || hitCmd) {
+  // ------------------------------------------
+  // 1. ID・コマンド判定（100% / 120% 分岐）
+  // ------------------------------------------
+  if (hitId || hitCmd100 || hitCmd120) {
     if (hitId) progress.id = true;
-    if (hitCmd) progress.cmd = true;
+    if (hitCmd120) {
+      progress.cmd = true;
+      progress.cmdType = "120";
+    } else if (hitCmd100) {
+      progress.cmd = true;
+      if (progress.cmdType !== "120") progress.cmdType = "100";
+    }
+    saveChat();
 
-    // 両方そろった
-    if (progress.id && progress.cmd) {
-      return `見事だ。IDとコマンドがそろった。
-これで、仲間のアカウントにログインできる。
-${GOAL_ROOM_NAME} へ向かい、${GOAL_DEVICE_NAME} でログインしてくれ。
-ID：${SHOW_ID}
-コマンド：${SHOW_COMMAND}
-を入力すれば、すべてが終わる。`;
+    // 両方そろった場合：120%ルート（FREEZE）
+    if (progress.id && progress.cmd && progress.cmdType === "120") {
+      return [
+        { text: "【警告：システム凍結コマンド検知】\n……なっ！？ID「KURODA」とコマンド「HCS1968FREEZE（凍結）」をみつけたか……完敗だ。", delay: 800 },
+        { text: `くそっ……だが、まだ時間はある。\n今すぐ【${GOAL_ROOM_NAME}】へ行き、【${GOAL_DEVICE_NAME}】のHCS管理画面にID「${SHOW_ID}」とコマンド「${SHOW_CMD_120}」を入力してみろ。\nすべてが明らかになる……。`, delay: 1400 }
+      ];
     }
-    // IDだけ
-    if (progress.id) {
-      return `「${SHOW_ID}」……それが仲間のアカウント名か。よくやった。
-あとはコマンドだ。金庫の中の暗号文を、解いてみてくれ。`;
+
+    // 両方そろった場合：100%ルート（FREE）
+    if (progress.id && progress.cmd && progress.cmdType === "100") {
+      return [
+        { text: "【コマンド確認：制限解除準備完了】\n素晴らしい！ID「KURODA」とコマンド「HCS1968FREE（解放）」……まさに私が求めていたセキュリティ制限の解除コードだ！", delay: 900 },
+        { text: "協力者の代わりにここまで辿り着くとは、君に頼んで大正解だったよ。", delay: 900 },
+        { text: `今すぐ【${GOAL_ROOM_NAME}】へ入り、【${GOAL_DEVICE_NAME}】のHCS管理サイトに\nID：${SHOW_ID}\nコマンド：${SHOW_CMD_100}\nを入力して実行してくれ。頼んだぞ！（※これ以上の謎解きはないから安心して向かってくれ）`, delay: 1300 }
+      ];
     }
-    // コマンドだけ
-    return `「${SHOW_COMMAND}」……これが暗号の答え、コマンドか。見事だ。
-あとはIDだ。金庫の中に、仲間のアカウント名が書かれているはずだ。`;
+
+    // IDだけ先に送られた場合
+    if (progress.id && !progress.cmd) {
+      return [
+        { text: `「${SHOW_ID}」……それが奴が使っていたアカウントIDか。繋がったぞ！`, delay: 800 },
+        { text: "あとは「コマンド」さえあればシステムに入れる。金庫の中の暗号文を解読してくれ。頼む、急いでくれ！", delay: 1000 }
+      ];
+    }
+
+    // コマンドだけ先に送られた場合
+    if (progress.cmd && !progress.id) {
+      if (progress.cmdType === "120") {
+        return [
+          { text: "……っ！？「HCS1968FREEZE」……！？ どこでその裏コマンドを見つけた！？", delay: 900 },
+          { text: "消えた協力者が私を裏切って仕掛けた罠に気づいたというのか！？", delay: 1300 },
+
+          { text: "……まあいい。ログインするにはまだ「ID」が必要だ。金庫の中に書かれているアカウント名を確認しろ。", delay: 1100 }
+        ];
+      }
+      return [
+        { text: `「${SHOW_CMD_100}」……！ 間違いない、これがセキュリティ解除コマンドだ。よく解いたな！`, delay: 800 },
+        { text: "あとはログインするための「ID」だ。金庫の中に、仲間のアカウント名が控えてあるはずだ。探してくれ！", delay: 1000 }
+      ];
+    }
   }
 
+  // ------------------------------------------
   // 2. 最初の暗号（図書室）
+  // ------------------------------------------
   if (matches(t, ANSWER_ROOM)) {
     progress.room = true;
-    return `おお、それが暗号の答えか。
-では、これから図書室に向かってほしい。
-
-確か、図書室の前に金庫があったはずだ。
-私たちが共有している暗証番号は、これだ：${SAFE_CODE}
-開けて、中を確認してくれ。
-
-中には、仲間のIDと、暗号文が入っているはずだ。
-暗号の答えが、コマンドになる。
-解けないときは、金庫の周りも確認してくれ。`;
+    saveChat();
+    return [
+      { text: "おお、それが暗号の答えか。「図書室」……そうか、奴はそこへ向かっていたのか！", delay: 800 },
+      { text: `では、これから図書室に向かってほしい。確か、図書室の前に小型の金庫が置かれているはずだ。\n私たちが共有していた暗証番号は【 ${SAFE_CODE} 】だ。これで開く。`, delay: 850 },
+      { text: "中には、仲間の「ID」と「暗号文」が入っているはずだ。\n暗号の答えが、ログイン用のコマンドになる。解けないときは金庫の周りもよく確認してくれ。", delay: 1200 }
+    ];
   }
 
   const done = progress.id && progress.cmd;
 
-  // 3. ゴールの場所・ログイン
-  if (hasWord(t, ["PC室", "ログイン", "ゴール", "どこにいけば", "どこへいけば", "どこに行け"])) {
+  // ------------------------------------------
+  // 3. ゴール・場所の確認
+  // ------------------------------------------
+  if (hasWord(t, ["PC室", "ログイン", "ゴール", "どこにいけば", "どこへいけば", "どこに行け", "dokoni"])) {
     if (done) {
-      return `${GOAL_ROOM_NAME} の ${GOAL_DEVICE_NAME} だ。
-ID：${SHOW_ID}
-コマンド：${SHOW_COMMAND}
-を入力してくれ。`;
+      const cmdToUse = progress.cmdType === "120" ? SHOW_CMD_120 : SHOW_CMD_100;
+      return [
+        { text: `【${GOAL_ROOM_NAME}】にある【${GOAL_DEVICE_NAME}】だ。周囲に怪しまれないよう操作してくれ。`, delay: 800 },
+        { text: `ID：${SHOW_ID}\nコマンド：${cmdToUse}\nを入力すれば完了だ。`, delay: 900 }
+      ];
     }
-    return `その話は、あとだ。まず、IDとコマンドを見つけてくれ。`;
+    return [
+      { text: "まだ動くな。今はまだログインできない。", delay: 700 },
+      { text: "先にIDとコマンドの両方を揃えるのが先決だ。頼んだぞ。", delay: 900 }
+    ];
   }
 
-  // 4. 金庫が開かない
-  if (hasWord(t, ["開かない", "あかない", "開けられない", "暗証番号", "番号"])) {
-    return `暗証番号は ${SAFE_CODE} だ。ダイヤルを、もう一度ゆっくり回してみてくれ。`;
+  // ------------------------------------------
+  // 4. 金庫関連
+  // ------------------------------------------
+  if (hasWord(t, ["開かない", "あかない", "開けられない", "暗証番号", "番号", "akanai"])) {
+    return [
+      { text: `落ち着け。暗証番号は【 ${SAFE_CODE} 】で間違いないはずだ。`, delay: 750 },
+      { text: "ダイヤルがズレていないか確認して、もう一度ゆっくり回してみてくれ。", delay: 900 }
+    ];
   }
 
-  // 5. 金庫が開いた
-  if (hasWord(t, ["開いた", "あいた", "開きました", "あきました", "開けた", "開けました"])) {
-    return `そうか、開いたか。中には何があった？
-IDと暗号文があれば、IDは私に教えてほしい。暗号は、解けたら答えを送ってくれ。`;
+  if (hasWord(t, ["開いた", "あいた", "開きました", "あきました", "開けた", "開けました", "aita"])) {
+    return [
+      { text: "よし、開いたか！ 中に何が入っている？", delay: 750 },
+      { text: "アカウントの「ID」と、コマンドを示す「暗号文」があるはずだ。IDはそのまま、暗号は解読してから私に送ってくれ！", delay: 1050 }
+    ];
   }
 
-  // 6. わからない・ヒント（進み具合で返事が変わる）
-  if (hasWord(t, ["助けて", "たすけて", "わからない", "わかんない", "分からない", "ヒント", "むずかしい", "難しい", "解けない", "とけない", "暗号"])) {
+  // ------------------------------------------
+  // 5. ヒント・行き詰まり
+  // ------------------------------------------
+  if (hasWord(t, ["助けて", "たすけて", "わからない", "わかんない", "分からない", "ヒント", "むずかしい", "難しい", "解けない", "とけない", "暗号", "wakaranai", "tasukete", "hint"])) {
     if (done) {
-      return `もう、IDもコマンドもそろっているぞ。
-${GOAL_ROOM_NAME} の ${GOAL_DEVICE_NAME} で入力してくれ。`;
+      return [
+        { text: `もう必要なものは全部揃っているぞ！迷うな、【${GOAL_ROOM_NAME}】の【${GOAL_DEVICE_NAME}】へ向かって入力してくれ！`, delay: 900 }
+      ];
     }
     if (progress.id) {
-      return `あとはコマンドだ。暗号が解けないなら、金庫の周りにヒントがないか確認してくれ。`;
+      return [
+        { text: "IDはもう分かっている。あとはコマンドだけだ。", delay: 750 },
+        { text: "暗号が解けないなら、金庫の周りにヒントや対応表が隠されていないか確認してくれ。", delay: 1000 }
+      ];
     }
     if (progress.cmd) {
-      return `あとはIDだ。金庫の中に、仲間のアカウント名が書かれているはずだ。`;
+      return [
+        { text: "コマンドは合っている。あとはIDだ。", delay: 750 },
+        { text: "金庫の中に、仲間のアカウント名（アルファベット）が書かれたメモがないか見てくれ。", delay: 950 }
+      ];
     }
     if (progress.room) {
-      return `暗号が解けないのか。焦らなくていい。
-金庫の周りに、ヒントがないか確認してくれ。`;
+      return [
+        { text: "暗号が解けないか……。焦らなくていい、深呼吸しろ。", delay: 800 },
+        { text: "奴は念入りな男だ。金庫の周辺に、暗号を解くための手がかりを残しているはずだ。周囲を見回してくれ。", delay: 1100 }
+      ];
     }
-    return `焦らなくていい。体験授業の教室の展示物を、もう一度よく見てくれ。
-答えは、ある場所の名前だ。`;
+    return [
+      { text: "焦るな、まだ時間はある。体験授業の教室にある「展示物」をもう一度じっくり観察してくれ。", delay: 900 },
+      { text: "PDFの暗号と照らし合わせれば、校内の「ある場所の名前」が浮かび上がるはずだ。", delay: 950 }
+    ];
   }
 
-  // 7. PDF・画像・サイト・URL
-  if (hasWord(t, ["PDF", "ぴーでぃーえふ", "画像", "がぞう", "写真", "サイト", "URL", "見つからない", "どこ"])) {
-    return `仲間が残したPDFは、さっき君に送ったものだ。
-そのPDFの中に、答えがあるはずだ。
-
-解けないときは、体験授業の教室の展示物を観察してくれ。問題を解くヒントになるかもしれない。`;
-  }
-
-  // 8. 仲間のこと
-  if (hasWord(t, ["仲間", "なかま", "どうなった", "無事", "ぶじ", "消息", "しょうそく"])) {
-    return `わからない。最後の連絡から、もう何日も音沙汰がないんだ。
-だから、君に頼むしかなかった。`;
-  }
-
-  // 9. 相手は誰か
-  if (hasWord(t, ["誰", "だれ", "あなたは", "何者", "なにもの", "名前", "なまえ"])) {
-    return `私は、消えた仲間の知り合いだ。くわしいことは、まだ話せない。
-今は、仲間が残した手がかりを探してほしい。`;
-  }
-
-  // 10. なぜ私か
-  if (hasWord(t, ["なんで", "どうして", "なぜ", "私が", "わたしが", "僕が", "ぼくが", "俺が", "おれが"])) {
-    return `私が直接動くと、疑われる。外の人間にしか頼めないんだ。
-君なら、きっと見つけられると思っている。`;
-  }
-
-  // 11. 疑い・不安
-  if (hasWord(t, ["怪しい", "あやしい", "嘘", "うそ", "怖い", "こわい", "やめたい", "やめる", "帰る"])) {
-    return `……疑うのも無理はない。だが、今は君にしか頼めないんだ。
-無理は言わない。ただ、もう少しだけ力を貸してほしい。`;
-  }
-
-  // 12. お礼
-  if (hasWord(t, ["ありがとう", "ありがと", "感謝", "かんしゃ", "サンキュ"])) {
-    return `こちらこそ、助かる。あと少しだ、頼んだぞ。`;
-  }
-
-  // 13. あいさつ
-  if (hasWord(t, ["こんにちは", "こんばんは", "おはよう", "はじめまして", "初めまして", "やあ", "もしもし", "hello"])) {
-    return `……ああ、来てくれたか。急に頼んですまない。
-答えがわかったら、私に送ってほしい。`;
-  }
-
-  // 14. 「わかりました」などの返事
-  if (t === "ok" || hasWord(t, ["わかりました", "分かりました", "わかった", "分かった", "了解", "りょうかい", "りょーかい", "承知", "おっけ", "おけ", "はーい", "はい"])) {
+  // ------------------------------------------
+  // 6. 日常会話・相槌・ローマ字相槌への専用レスポンス
+  // ------------------------------------------
+  if (hasWord(t, ["わかった", "分かった", "わかりました", "分かりました", "了解", "りょうかい", "りょーかい", "承知", "おっけ", "おけ", "ok", "wakatta", "ryoukai", "ryokai", "hai", "はい", "はーい", "うん"])) {
     if (done) {
-      return `頼んだ。`;
+      return [{ text: "頼んだぞ。吉報を待っている。", delay: 700 }];
     }
     if (progress.room) {
-      return `ああ、頼んだぞ。金庫の中身がわかったら、教えてくれ。`;
+      return [
+        { text: "ああ、気をつけてな。周囲の目には十分注意してくれ。", delay: 800 },
+        { text: "金庫の中身がわかったら、すぐ連絡してくれ。", delay: 850 }
+      ];
     }
-    return `ああ、頼んだ。何かわかったら、私に送ってくれ。`;
+    return [{ text: "頼んだぞ。あまり時間がない、何か掴めたらすぐ送ってくれ。", delay: 800 }];
   }
 
-  // 15. どれでもないとき（解き方は出さない）
-  return `……すまない、よくわからなかった。もう一度、送ってくれ。`;
+  if (hasWord(t, ["ありがとう", "ありがと", "感謝", "かんしゃ", "サンキュ", "arigatou", "arigato", "thanks"])) {
+    return [{ text: "礼を言うのはこっちの方だ。……本当に助かっている。引き続き頼んだぞ。", delay: 850 }];
+  }
+
+  if (hasWord(t, ["こんにちは", "こんばんは", "おはよう", "はじめまして", "初めまして", "やあ", "もしもし", "hello", "konnichiwa", "konnitiwa", "ohayou"])) {
+    return [
+      { text: "……ああ、繋がっているな。挨拶は省かせてくれ、あまり時間がないんだ。", delay: 850 },
+      { text: "手がかりが掴めたら、すぐにここへ送ってくれ。", delay: 800 }
+    ];
+  }
+
+  if (hasWord(t, ["仲間", "なかま", "どうなった", "無事", "ぶじ", "消息", "しょうそく"])) {
+    return [
+      { text: "……正直、私にもわからないんだ。最後の通信が途絶えてから、ずっと応答がない。", delay: 950 },
+      { text: "向こうの監視に気づかれた可能性もある……だからこそ、急がなきゃならないんだ。", delay: 1000 }
+    ];
+  }
+
+  if (hasWord(t, ["誰", "だれ", "あなたは", "何者", "なにもの", "名前", "なまえ", "dare"])) {
+    return [
+      { text: "今は名乗れない。この回線も、いつ誰に傍受されるかわからないんだ。", delay: 900 },
+      { text: "ただ、私は消えた仲間の意志を継いで動いている……それだけは信じてくれ。", delay: 950 }
+    ];
+  }
+
+  if (hasWord(t, ["怪しい", "あやしい", "嘘", "うそ", "怖い", "こわい", "やめたい", "やめる", "帰る", "ayasii", "kowai"])) {
+    return [
+      { text: "……突然こんな連絡が来れば、疑うのも当然だ。無理強いはしない。", delay: 900 },
+      { text: "だが、ここで手を引けば仲間の手がかりはすべて闇に葬られる。……もう少しだけ、力を貸してくれないか。", delay: 1100 }
+    ];
+  }
+
+  // ------------------------------------------
+  // 7. 不正解・想定外入力（ランダムバリエーションで人間味を出す）
+  // ------------------------------------------
+  const fallbackPatterns = [
+    [
+      { text: "……いや、それではシステムが弾いてしまうようだ。", delay: 800 },
+      { text: "別の言葉か、もう少し正確な表記はないか？ もう一度確認してくれ。", delay: 900 }
+    ],
+    [
+      { text: "うーん、それだと手元のデータと噛み合わないな……。", delay: 850 },
+      { text: "展示物や暗号をもう一度見直して、別の答えを送ってみてくれ。", delay: 900 }
+    ],
+    [
+      { text: "すまない、今こっちも回線が不安定でうまく読み取れなかった。", delay: 800 },
+      { text: "解読できた「場所」や「コード」の言葉を、そのまま短く送ってくれないか？", delay: 950 }
+    ],
+    [
+      { text: "惜しい気もするが、それでは認証が通らないようだ……。", delay: 850 },
+      { text: "タイピングミスや略称になっていないか、もう一度だけ確かめてくれ！", delay: 900 }
+    ]
+  ];
+
+  return pickRandom(fallbackPatterns);
 }
 
+// ==========================================
+// フォーム送信ハンドラ（既読演出付き）
+// ==========================================
 function handleChatSubmit(e) {
   e.preventDefault();
+  if (isBotTyping) return; // 相手が入力中の連打を防止
+
   const inputEl = document.getElementById("chat-input");
   const rawText = inputEl.value.trim();
   if (!rawText) return;
   inputEl.value = "";
 
-  appendMessage("user", rawText);
+  // プレイヤーのメッセージを追加（最初は未読）
+  const { msg, el } = appendSingleMessage("user", rawText);
 
+  // 0.5秒後に「既読」をつける演出
   setTimeout(() => {
-    const replyText = makeReply(rawText);
-    appendMessage("client", replyText);
-    updatePhase();
-  }, 350);
+    msg.read = true;
+    saveChat();
+    const badge = el.querySelector(".msg-read-badge");
+    if (badge) badge.classList.add("is-read");
+
+    // 既読がついた直後から相手が打ち始める
+    const replySteps = makeReplySteps(rawText);
+    sendBotSequence(replySteps);
+  }, 500);
 }
 
 // 初期化実行
