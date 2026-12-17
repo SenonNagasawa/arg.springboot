@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class GoalController {
 
-    @GetMapping("/")
+    @GetMapping("/goal")
     public String showGoal() {
         return "goal"; // templates/goal.html を表示する
     }
