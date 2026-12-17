@@ -1,14 +1,15 @@
+
 <!DOCTYPE html>
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>SECURE COMM // SEASON 2 - TRUTH</title>
+  <meta name="theme-color" content="#090d16" />
   <link rel="stylesheet" th:href="@{/css/season2.css}" href="/css/season2.css" />
 </head>
 <body class="cyber-grid">
 
-  <!-- 上部ヘッダー -->
   <header class="app-header">
     <div class="header-left">
       <span class="status-dot"></span>
@@ -17,10 +18,8 @@
     <span class="target-badge">TARGET: FROZEN</span>
   </header>
 
-  <!-- メインチャットコンテナ -->
   <main class="chat-container">
-    
-    <!-- ステータスバー -->
+
     <div class="status-bar">
       <div class="status-left">
         <span class="mode-badge">TRACE MODE</span>
@@ -31,15 +30,12 @@
       </button>
     </div>
 
-    <!-- チャットログ表示エリア -->
     <div id="chat-messages" class="chat-messages">
       <!-- season2.js でメッセージが挿入されます -->
     </div>
 
-    <!-- クイックヒントアコーディオン -->
-    <!-- クイックヒントアコーディオン -->
     <div class="hint-section">
-      <details id="hint-details" class="hint-details">
+      <details class="hint-details">
         <summary class="hint-summary">
           💡 調査メモ（行き詰まったときのヒント）
         </summary>
@@ -49,12 +45,9 @@
       </details>
     </div>
 
-    <!-- アクションエリア（選択肢ボタン または テキスト入力フォーム） -->
     <div id="action-area" class="action-area">
-      <!-- 選択肢ボタン用コンテナ -->
       <div id="choice-container" class="choice-container"></div>
 
-      <!-- 謎解き回答用テキスト入力フォーム -->
       <form id="chat-form" onsubmit="handleTextSubmit(event)" class="chat-form hidden">
         <input
           id="chat-input"
@@ -70,7 +63,6 @@
     </div>
   </main>
 
-  <!-- 画像拡大モーダル（証拠写真・マップ確認用） -->
   <div id="image-modal" onclick="closeImageModal()" class="modal-overlay hidden">
     <div class="modal-window" onclick="event.stopPropagation()">
       <div class="modal-header">

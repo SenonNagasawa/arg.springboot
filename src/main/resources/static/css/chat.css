@@ -1,8 +1,4 @@
-/* =========================================================
-   OC-ARG 画面デザイン
-   ・色は :root の変数でまとめて変えられる
-   ・フォントが読めないときは、PCに入っているフォントで表示される
-========================================================= */
+
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+JP:wght@400;500;700&display=swap');
 
 :root {
@@ -24,229 +20,541 @@
   --cyan-hover: #06b6d4;
   --cyan-press: #0e7490;
   --cyan-text: #22d3ee;
-  --cyan-light: #67e8f9;
 
   --red: #dc2626;
-  --red-hover: #ef4444;
-  --red-press: #b91c1c;
   --red-text: #f87171;
-  --red-dark: #450a0a;
 
   --green-text: #34d399;
-  --green-line: #10b981;
-  --green-dark: #022c22;
 
-  --gold-text: #fcd34d;
-  --gold-line: #fbbf24;
-  --gold-dark: #451a03;
-
-  --font: 'Noto Sans JP', system-ui, "Hiragino Sans", "Yu Gothic", sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  --font: 'Noto Sans JP', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
 }
 
-* { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; }
+* {
+  box-sizing: border-box;
+}
+
+html,
 body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+html {
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100svh;
   height: 100dvh;
+
   display: flex;
   flex-direction: column;
+
   overflow: hidden;
+
   font-family: var(--font);
   color: var(--slate-200);
   background-color: var(--bg);
-  /* サイバー背景グリッド */
+
   background-size: 32px 32px;
   background-image:
-    linear-gradient(to right, rgba(30, 41, 59, 0.4) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(30, 41, 59, 0.4) 1px, transparent 1px);
+    linear-gradient(
+      to right,
+      rgba(30, 41, 59, 0.4) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(30, 41, 59, 0.4) 1px,
+      transparent 1px
+    );
 }
-button { font: inherit; cursor: pointer; }
-.mono { font-family: var(--mono); }
-.hidden { display: none !important; }
+
+button {
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+input {
+  font: inherit;
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+.hidden {
+  display: none !important;
+}
 
 /* スクロールバー */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: var(--slate-900); }
-::-webkit-scrollbar-thumb { background: var(--slate-700); border-radius: 3px; }
 
-/* =========================================================
-   上部バー
-========================================================= */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--slate-900);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--slate-700);
+  border-radius: 3px;
+}
+
+/* 上部バー */
+
 .topbar {
   flex-shrink: 0;
   z-index: 50;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
+
   padding: 10px 16px;
   padding-top: calc(10px + env(safe-area-inset-top));
+
   background: rgba(2, 6, 23, 0.9);
   border-bottom: 1px solid var(--slate-800);
+
   backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
-.topbar-title { display: flex; align-items: center; gap: 8px; }
+
+.topbar-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  min-width: 0;
+}
+
 .topbar-title .mono {
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.05em;
   color: var(--slate-200);
 }
+
 .live-dot {
+  flex-shrink: 0;
+
   width: 10px;
   height: 10px;
+
   border-radius: 50%;
   background: var(--green-text);
+
   animation: blink 2s ease-in-out infinite;
 }
-@keyframes blink { 50% { opacity: 0.5; } }
 
-/* =========================================================
-   1. 参加者スマホ用チャット
-========================================================= */
+@keyframes blink {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* チャット画面 */
+
 .chat {
   flex: 1;
   min-height: 0;
+
   display: flex;
   flex-direction: column;
+
   width: 100%;
   max-width: 512px;
+
   margin: 0 auto;
+
   background: rgba(15, 23, 42, 0.8);
+
   border-left: 1px solid var(--slate-800);
   border-right: 1px solid var(--slate-800);
+
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
 }
 
 /* ステータスバー */
+
 .status-bar {
+  flex-shrink: 0;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+
+  gap: 12px;
   padding: 8px 16px;
+
   font-size: 12px;
   color: var(--slate-400);
+
   background: rgba(2, 6, 23, 0.7);
   border-bottom: 1px solid var(--slate-800);
 }
-.status-left { display: flex; align-items: center; gap: 8px; }
-.phase { font-weight: 500; color: var(--slate-300); }
+
+.status-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.phase {
+  font-weight: 500;
+  color: var(--slate-300);
+  line-height: 1.5;
+}
+
 .reset-link {
   flex-shrink: 0;
-  padding: 0;
+
+  min-height: 36px;
+  padding: 6px 4px;
+
   border: 0;
   background: none;
+
   font-size: 11px;
   color: var(--slate-500);
+
   text-decoration: underline;
 }
-.reset-link:hover { color: var(--red-text); }
+
+.reset-link:hover {
+  color: var(--red-text);
+}
 
 /* メッセージ一覧 */
+
 .chat-messages {
   flex: 1;
   min-height: 0;
+
   overflow-y: auto;
+  overflow-x: hidden;
+
   padding: 16px;
+
   display: flex;
   flex-direction: column;
   gap: 16px;
+
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable;
 }
 
-.msg { display: flex; flex-direction: column; align-items: flex-start; }
-.msg--user { align-items: flex-end; }
+.msg {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 
-.msg-name { margin: 0 0 4px 4px; font-size: 11px; font-weight: 700; }
-.msg--criminal .msg-name { color: var(--red-text); }
-.msg--client .msg-name { color: var(--green-text); }
+  min-width: 0;
+}
+
+.msg--user {
+  align-items: flex-end;
+}
+
+.msg-name {
+  margin: 0 0 4px 4px;
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.msg--criminal .msg-name {
+  color: var(--red-text);
+}
+
+.msg--client .msg-name {
+  color: var(--green-text);
+}
+
+/* 吹き出し */
 
 .msg-bubble {
   max-width: 88%;
+
   padding: 12px 16px;
+
   border-radius: 16px;
   border-top-left-radius: 2px;
+
   font-size: 14px;
   line-height: 1.65;
+
   white-space: pre-line;
   overflow-wrap: anywhere;
+  word-break: normal;
+  line-break: strict;
+  text-wrap: pretty;
+
   color: var(--slate-100);
   background: rgba(30, 41, 59, 0.95);
+
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
-.msg--criminal .msg-bubble { border: 1px solid rgba(127, 29, 29, 0.6); }
-.msg--client .msg-bubble { border: 1px solid rgba(6, 95, 70, 0.6); }
+
+.msg--criminal .msg-bubble {
+  border: 1px solid rgba(127, 29, 29, 0.6);
+}
+
+.msg--client .msg-bubble {
+  border: 1px solid rgba(6, 95, 70, 0.6);
+}
+
 .msg--user .msg-bubble {
   max-width: 82%;
+
   padding: 10px 16px;
+
   border-radius: 16px;
   border-top-right-radius: 2px;
+
   color: #fff;
   background: var(--cyan);
 }
 
-.msg-time { margin: 4px 4px 0; font-size: 10px; color: var(--slate-500); }
+.msg-time {
+  margin: 4px 4px 0;
 
-/* 新しいメッセージの表示アニメーション */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  font-size: 10px;
+  color: var(--slate-500);
 }
-.msg-animate { animation: fadeIn 0.25s ease-out forwards; }
 
-/* 捜査マニュアル */
+/* メッセージアニメーション */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.msg-animate {
+  animation: fadeIn 0.25s ease-out forwards;
+}
 
 /* 入力フォーム */
+
 .chat-form {
+  flex-shrink: 0;
+
   display: flex;
+  align-items: center;
+
   gap: 8px;
+
   padding: 12px;
   padding-bottom: calc(12px + env(safe-area-inset-bottom));
+
   background: var(--slate-950);
   border-top: 1px solid var(--slate-800);
 }
+
 .chat-form input {
   flex: 1;
   min-width: 0;
+  min-height: 44px;
+
   padding: 10px 14px;
-  font: inherit;
-  font-size: 16px;   /* 16px: iPhoneで入力時に画面が拡大されるのを防ぐ */
+
+  font-family: var(--font);
+  font-size: 16px;
+
   color: #fff;
   background: var(--slate-900);
+
   border: 1px solid var(--slate-700);
   border-radius: 8px;
+
   outline: none;
 }
-.chat-form input::placeholder { color: var(--slate-500); }
-.chat-form input:focus { border-color: var(--cyan-hover); }
+
+.chat-form input::placeholder {
+  color: var(--slate-500);
+}
+
+.chat-form input:focus {
+  border-color: var(--cyan-hover);
+}
+
 .chat-form button {
   flex-shrink: 0;
+
+  min-width: 64px;
+  min-height: 44px;
+
   padding: 10px 16px;
+
   border: 0;
   border-radius: 8px;
+
   font-size: 14px;
   font-weight: 700;
+
   color: #fff;
   background: var(--cyan);
+
   transition: background 0.15s;
 }
-.chat-form button:hover { background: var(--cyan-hover); }
-.chat-form button:active { background: var(--cyan-press); }
 
-/* PCなど広い画面 */
-@media (min-width: 768px) {
-  .topbar-title .mono { font-size: 14px; }
+.chat-form button:hover {
+  background: var(--cyan-hover);
 }
 
+.chat-form button:active {
+  background: var(--cyan-press);
+}
 
-/* =========================================================
-   見た目の調整（スマホ）
-========================================================= */
-/* 状態バー：Phaseの文が長いときは折り返し、「履歴リセット」と重ならないようにする */
-.status-bar { gap: 12px; }
-.status-left { flex-wrap: wrap; row-gap: 2px; min-width: 0; }
+/* PC */
 
-/* 吹き出し：行頭に「。」「、」が来ないようにし、1文字だけ残る行を減らす */
-.msg-bubble {
-  line-break: strict;
-  text-wrap: pretty;
+@media (min-width: 768px) {
+  .topbar-title .mono {
+    font-size: 14px;
+  }
+}
+
+/* スマートフォン */
+
+@media (max-width: 600px) {
+
+  .topbar {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .topbar-title .mono {
+    font-size: 11px;
+    letter-spacing: 0.025em;
+  }
+
+  .chat {
+    width: 100%;
+    max-width: none;
+
+    border-left: 0;
+    border-right: 0;
+  }
+
+  .status-bar {
+    padding: 8px 12px;
+  }
+
+  .phase {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .reset-link {
+    min-height: 40px;
+    padding: 6px 4px;
+  }
+
+  .chat-messages {
+    padding: 12px;
+    gap: 14px;
+  }
+
+  .msg-bubble {
+    max-width: 94%;
+    padding: 11px 13px;
+    font-size: 14px;
+  }
+
+  .msg--user .msg-bubble {
+    max-width: 92%;
+  }
+
+  .chat-form {
+    gap: 7px;
+
+    padding: 9px 10px;
+    padding-bottom: calc(9px + env(safe-area-inset-bottom));
+  }
+
+  .chat-form input {
+    min-height: 44px;
+    padding: 10px 11px;
+    font-size: 16px;
+  }
+
+  .chat-form button {
+    min-width: 64px;
+    min-height: 44px;
+    padding: 9px 12px;
+  }
+}
+
+/* 小型スマートフォン */
+
+@media (max-width: 360px) {
+
+  .topbar-title .mono {
+    font-size: 10px;
+  }
+
+  .status-bar {
+    gap: 6px;
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
+  .chat-messages {
+    padding: 9px;
+  }
+
+  .chat-form {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+
+/* 画面の高さが小さい場合 */
+
+@media (max-height: 500px) and (max-width: 900px) {
+
+  .topbar {
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+
+  .status-bar {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .chat-form {
+    padding-top: 6px;
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  }
+}
+
+/* 動きを減らす設定 */
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
 }
