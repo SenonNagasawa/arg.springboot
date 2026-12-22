@@ -141,16 +141,25 @@ function injectSeason2LiveStyles() {
 // 進行度に応じた相手（KURODA）の名前・アイコン変化
 // ==========================================
 function getCriminalIdentity() {
-  if (state.step === "COMPLETE") {
-    return { name: "KURODA（観念・自白）", avatar: "!", cornered: true };
+  switch (state.step) {
+    case "COMPLETE":
+      return { name: "KURODA（観念・自白）", avatar: "!", cornered: true };
+
+    case "NAZO_3_1":
+    case "NAZO_3_2":
+    case "NAZO_4_MOTIVE":
+      return { name: "KURODA（元職員・動揺）", avatar: "K", cornered: true };
+
+    case "CHOICE_1":
+    case "CHOICE_2":
+    case "NAZO_1":
+    case "CHOICE_3":
+    case "NAZO_2_FIRE":
+      return { name: "依頼人（KURODA）", avatar: "K", cornered: false };
+
+    default:
+      return { name: "依頼人（KURODA）", avatar: "?", cornered: false };
   }
-  if (["NAZO_3_1", "NAZO_3_2", "NAZO_4_MOTIVE"].includes(state.step)) {
-    return { name: "KURODA（元職員・動揺）", avatar: "K", cornered: true };
-  }
-  if (["CHOICE_1", "CHOICE_2", "NAZO_1", "CHOICE_3", "NAZO_2_FIRE"].includes(state.step)) {
-    return { name: "依頼人（KURODA）", avatar: "K", cornered: false };
-  }
-  return { name: "依頼人（アカウント凍結済）", avatar: "?", cornered: false };
 }
 
 function getCurrentTimeStr() {
