@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>暗号解読ヒント | MYSTERY HINT</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+          colors: {
+            surface: '#141417',
+            card: '#1c1c21',
+            border: '#2c2c35',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0d0d10;
+      color: #f4f4f6;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* アコーディオンのスムーズな開閉 */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .accordion-content.open {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+    .chevron {
+      transition: transform 0.25s ease;
+    }
+    .open .chevron {
+      transform: rotate(180deg);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center px-4 py-8 sm:py-12 selection:bg-zinc-700 selection:text-white">
+
+  <!-- メインコンテナ（1カラム中央寄せ） -->
+  <main class="w-full max-w-md space-y-8">
+
+    <!-- 1. ヘッダー・問題表示エリア -->
+    <header class="text-center space-y-4">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-medium tracking-widest text-zinc-400 uppercase">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        Official Hint Guide
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">暗号解読ヒント</h1>
+      <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+        行き詰まったときは、上から順番にヒントを開いてください。<br>
+        ネタバレを防ぐため、必要な段階まで見ることをおすすめします。
+      </p>
+
+      <!-- 問題カード -->
+      <div class="mt-6 p-5 sm:p-6 rounded-2xl bg-card border border-border shadow-lg">
+        <div class="text-[11px] font-medium tracking-widest text-zinc-500 uppercase mb-2">TARGET CIPHER</div>
+        <div class="font-mono text-base sm:text-lg font-semibold tracking-wider text-zinc-100 break-words leading-relaxed select-all">
+          (2, 1)∨　(1, 3)＜　(3, 2)∨　(4, 1)・　(1, 3)＜　(2, 1)∧
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. 段階的ヒント（アコーディオン） -->
+    <section aria-label="段階的ヒント" class="space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-xs font-semibold tracking-wider text-zinc-400 uppercase">Step-by-Step Hints</h2>
+        <span class="text-xs text-zinc-500">タップで開閉</span>
+      </div>
+
+      <!-- ヒント1：記号の意味 -->
+      <div class="rounded-2xl bg-card border border-border overflow-hidden transition-colors hover:border-zinc-700">
+        <button type="button" onclick="toggleAccordion('hint1', this)" class="w-full flex items-center justify-between p-4 sm:p-5 text-left focus:outline-none">
+          <div class="flex items-center gap-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-zinc-800 text-xs font-bold text-zinc-200">01</span>
+            <span class="font-semibold text-sm sm:text-base text-zinc-100">ヒント 1：記号の意味</span>
+          </div>
+          <svg class="chevron w-5 h-5 text-zinc-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+        <div id="hint1" class="accordion-content">
+          <div class="accordion-inner">
+            <div class="px-4 pb-5 sm:px-5 pt-1 border-t border-zinc-800/80 text-sm text-zinc-300 leading-relaxed space-y-3">
+              <p>
+                <code class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-100 font-mono text-xs">(行, 列)</code> は「位置」、その後ろの記号 <code class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-100 font-mono text-xs">・ ＜ ∧ ＞ ∨</code> は「指の動き」を表しています。
+              </p>
+              <div class="grid grid-cols-5 gap-1.5 pt-1 text-center text-xs">
+                <div class="p-2 rounded-lg bg-zinc-900/90 border border-zinc-800">
+                  <div class="font-mono font-bold text-white mb-0.5">・</div>
+                  <div class="text-[11px] text-zinc-400">触れる</div>
+                </div>
+                <div class="p-2 rounded-lg bg-zinc-900/90 border border-zinc-800">
+                  <div class="font-mono font-bold text-white mb-0.5">＜</div>
+                  <div class="text-[11px] text-zinc-400">左へ</div>
+                </div>
+                <div class="p-2 rounded-lg bg-zinc-900/90 border border-zinc-800">
+                  <div class="font-mono font-bold text-white mb-0.5">∧</div>
+                  <div class="text-[11px] text-zinc-400">上へ</div>
+                </div>
+                <div class="p-2 rounded-lg bg-zinc-900/90 border border-zinc-800">
+                  <div class="font-mono font-bold text-white mb-0.5">＞</div>
+                  <div class="text-[11px] text-zinc-400">右へ</div>
+                </div>
+                <div class="p-2 rounded-lg bg-zinc-900/90 border border-zinc-800">
+                  <div class="font-mono font-bold text-white mb-0.5">∨</div>
+                  <div class="text-[11px] text-zinc-400">下へ</div>
+                </div>
+              </div>
+              <p class="text-xs text-zinc-400">
+                日常的に使っている「あるもの」の操作画面を思い浮かべてみてください。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ヒント2：モチーフの特定 -->
+      <div class="rounded-2xl bg-card border border-border overflow-hidden transition-colors hover:border-zinc-700">
+        <button type="button" onclick="toggleAccordion('hint2', this)" class="w-full flex items-center justify-between p-4 sm:p-5 text-left focus:outline-none">
+          <div class="flex items-center gap-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-zinc-800 text-xs font-bold text-zinc-200">02</span>
+            <span class="font-semibold text-sm sm:text-base text-zinc-100">ヒント 2：モチーフの特定</span>
+          </div>
+          <svg class="chevron w-5 h-5 text-zinc-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+        <div id="hint2" class="accordion-content">
+          <div class="accordion-inner">
+            <div class="px-4 pb-5 sm:px-5 pt-1 border-t border-zinc-800/80 text-sm text-zinc-300 leading-relaxed space-y-2">
+              <p>
+                使うのは、あなたが今このページを見ている<strong class="text-white font-semibold">「スマートフォン」の文字入力画面（12キー／フリック入力）</strong>です。
+              </p>
+              <p class="text-zinc-400 text-xs sm:text-sm">
+                縦4行 × 横3列に並んだ日本語キーボードにおいて、左上の「あ」のキーが基準の <code class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-100 font-mono text-xs">(1, 1)</code> になります。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ヒント3：座標の読み方 -->
+      <div class="rounded-2xl bg-card border border-border overflow-hidden transition-colors hover:border-zinc-700">
+        <button type="button" onclick="toggleAccordion('hint3', this)" class="w-full flex items-center justify-between p-4 sm:p-5 text-left focus:outline-none">
+          <div class="flex items-center gap-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-zinc-800 text-xs font-bold text-zinc-200">03</span>
+            <span class="font-semibold text-sm sm:text-base text-zinc-100">ヒント 3：座標の読み方</span>
+          </div>
+          <svg class="chevron w-5 h-5 text-zinc-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+        <div id="hint3" class="accordion-content">
+          <div class="accordion-inner">
+            <div class="px-4 pb-5 sm:px-5 pt-1 border-t border-zinc-800/80 text-sm text-zinc-300 leading-relaxed space-y-2">
+              <p>
+                座標は <code class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-100 font-mono text-xs">(縦の行, 横の列)</code> を表しています。
+              </p>
+              <div class="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800/80 text-xs sm:text-sm space-y-1">
+                <p class="text-zinc-400">【例】最初の文字 <span class="font-mono text-white font-semibold">(2, 1)∨</span> の場合</p>
+                <p>「上から2行目・左から1列目」は <strong class="text-white">「た行」</strong> のキーです。そこから <span class="font-mono text-white">∨</span>（下方向）にフリックすると……？</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. インタラクティブ・シミュレーター（フリック確認ツール） -->
+    <section aria-label="フリック確認用キーパッド" class="rounded-2xl bg-card border border-border p-4 sm:p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-semibold text-zinc-100">法則確認用キーパッド</h2>
+          <p class="text-xs text-zinc-400 mt-0.5">キーをタップして座標とフリック方向を確認できます</p>
+        </div>
+        <span class="px-2 py-1 rounded bg-zinc-800 text-[11px] font-mono text-zinc-400">4×3 GRID</span>
+      </div>
+
+      <!-- 4x3 グリッドボタン -->
+      <div id="keypad-grid" class="grid grid-cols-3 gap-2">
+        <!-- JSで12個のボタンを生成 -->
+      </div>
+
+      <!-- 選択中のキー情報表示パネル -->
+      <div id="inspector-panel" class="p-3.5 rounded-xl bg-zinc-900 border border-zinc-800 transition-all">
+        <div id="inspector-placeholder" class="text-center text-xs text-zinc-500 py-3">
+          上のキーをタップすると、座標 <span class="font-mono">(行, 列)</span> と各方向の文字が表示されます
+        </div>
+        <div id="inspector-detail" class="hidden space-y-3">
+          <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
+            <span class="text-xs text-zinc-400">選択中の座標（行, 列）</span>
+            <span id="coord-display" class="font-mono text-sm font-bold text-emerald-400">(1, 1)</span>
+          </div>
+          <!-- 十字フリック展開図 -->
+          <div class="grid grid-cols-3 gap-1.5 text-center text-xs max-w-[220px] mx-auto">
+            <div></div>
+            <div class="p-1.5 rounded-lg bg-zinc-800/70 border border-zinc-700/50">
+              <div class="text-[10px] text-zinc-400 font-mono">∧ 上</div>
+              <div id="flick-up" class="font-bold text-white mt-0.5">-</div>
+            </div>
+            <div></div>
+
+            <div class="p-1.5 rounded-lg bg-zinc-800/70 border border-zinc-700/50">
+              <div class="text-[10px] text-zinc-400 font-mono">＜ 左</div>
+              <div id="flick-left" class="font-bold text-white mt-0.5">-</div>
+            </div>
+            <div class="p-1.5 rounded-lg bg-zinc-700 border border-zinc-500">
+              <div class="text-[10px] text-zinc-300 font-mono">・ 中央</div>
+              <div id="flick-center" class="font-bold text-white mt-0.5">-</div>
+            </div>
+            <div class="p-1.5 rounded-lg bg-zinc-800/70 border border-zinc-700/50">
+              <div class="text-[10px] text-zinc-400 font-mono">＞ 右</div>
+              <div id="flick-right" class="font-bold text-white mt-0.5">-</div>
+            </div>
+
+            <div></div>
+            <div class="p-1.5 rounded-lg bg-zinc-800/70 border border-zinc-700/50">
+              <div class="text-[10px] text-zinc-400 font-mono">∨ 下</div>
+              <div id="flick-down" class="font-bold text-white mt-0.5">-</div>
+            </div>
+            <div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- フッター -->
+    <footer class="text-center pt-4 pb-8">
+      <p class="text-[11px] text-zinc-600 tracking-wider">MYSTERY CIPHER HINT SYSTEM</p>
+    </footer>
+
+  </main>
+
+  <script>
+    /**
+     * アコーディオン開閉制御
+     */
+    function toggleAccordion(targetId, buttonEl) {
+      const content = document.getElementById(targetId);
+      if (!content) return;
+      const isOpen = content.classList.contains('open');
+      if (isOpen) {
+        content.classList.remove('open');
+        buttonEl.classList.remove('open');
+      } else {
+        content.classList.add('open');
+        buttonEl.classList.add('open');
+      }
+    }
+
+    /**
+     * 12キー（4行×3列）のデータ定義（row: 行, col: 列）
+     */
+    const keypadData = [
+      { row: 1, col: 1, label: 'あ', center: 'あ', left: 'い', up: 'う', right: 'え', down: 'お' },
+      { row: 1, col: 2, label: 'か', center: 'か', left: 'き', up: 'く', right: 'け', down: 'こ' },
+      { row: 1, col: 3, label: 'さ', center: 'さ', left: 'し', up: 'す', right: 'せ', down: 'そ' },
+      { row: 2, col: 1, label: 'た', center: 'た', left: 'ち', up: 'つ', right: 'て', down: 'と' },
+      { row: 2, col: 2, label: 'な', center: 'な', left: 'に', up: 'ぬ', right: 'ね', down: 'の' },
+      { row: 2, col: 3, label: 'は', center: 'は', left: 'ひ', up: 'ふ', right: 'へ', down: 'ほ' },
+      { row: 3, col: 1, label: 'ま', center: 'ま', left: 'み', up: 'む', right: 'め', down: 'も' },
+      { row: 3, col: 2, label: 'や', center: 'や', left: '（', up: 'ゆ', right: '）', down: 'よ' },
+      { row: 3, col: 3, label: 'ら', center: 'ら', left: 'り', up: 'る', right: 'れ', down: 'ろ' },
+      { row: 4, col: 1, label: '゛゜小', center: '大小変換', left: '-', up: '-', right: '-', down: '-' },
+      { row: 4, col: 2, label: 'わ', center: 'わ', left: 'を', up: 'ん', right: 'ー', down: '〜' },
+      { row: 4, col: 3, label: '、。？！', center: '、', left: '。', up: '？', right: '！', down: '…' }
+    ];
+
+    /**
+     * キーパッドUIの生成とタップ時イベント登録
+     */
+    function initKeypad() {
+      const grid = document.getElementById('keypad-grid');
+      if (!grid) return;
+
+      keypadData.forEach((key) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'keypad-btn flex flex-col items-center justify-center py-3.5 px-2 rounded-xl bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 hover:border-zinc-700 active:scale-95 transition-all focus:outline-none';
+        btn.innerHTML = `<span class="text-base font-bold text-zinc-100">${key.label}</span>`;
+
+        btn.addEventListener('click', () => {
+          // アクティブ状態の切り替え
+          document.querySelectorAll('.keypad-btn').forEach(b => {
+            b.classList.remove('border-emerald-500/70', 'bg-zinc-800');
+            b.classList.add('border-zinc-800', 'bg-zinc-900');
+          });
+          btn.classList.remove('border-zinc-800', 'bg-zinc-900');
+          btn.classList.add('border-emerald-500/70', 'bg-zinc-800');
+
+          // 詳細パネルの更新
+          document.getElementById('inspector-placeholder').classList.add('hidden');
+          document.getElementById('inspector-detail').classList.remove('hidden');
+
+          document.getElementById('coord-display').textContent = `(${key.row}, ${key.col})`;
+          document.getElementById('flick-center').textContent = key.center;
+          document.getElementById('flick-left').textContent = key.left;
+          document.getElementById('flick-up').textContent = key.up;
+          document.getElementById('flick-right').textContent = key.right;
+          document.getElementById('flick-down').textContent = key.down;
+        });
+
+        grid.appendChild(btn);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', initKeypad);
+  </script>
+</body>
+</html>
