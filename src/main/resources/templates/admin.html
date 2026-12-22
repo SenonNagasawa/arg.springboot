@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>ARG 運営ダッシュボード</title>
+  <style>
+    body { font-family: sans-serif; background: #0f172a; color: #f8fafc; padding: 24px; max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 1.3rem; border-bottom: 1px solid #334155; padding-bottom: 12px; }
+    h2 { font-size: 1rem; color: #cbd5e1; margin-top: 24px; margin-bottom: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 520px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; text-align: center; }
+    .card.amber { border-color: #d97706; }
+    .card.emerald { border-color: #059669; }
+    .card.violet { border-color: #7c3aed; }
+    .label { font-size: 0.8rem; color: #94a3b8; }
+    .num { font-size: 2rem; font-weight: bold; color: #38bdf8; margin-top: 6px; }
+    .card.amber .num { color: #fbbf24; }
+    .card.emerald .num { color: #34d399; }
+    .card.violet .num { color: #a78bfa; }
+    .rate { font-size: 0.75rem; color: #94a3b8; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <h1>📊 OC-ARG リアルタイム集計</h1>
+
+  <h2>Season 1（チャット ＆ ゴールPC）</h2>
+  <!-- 上段：2枚（アクセス系） -->
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="label">S1 プレイ人数</div>
+      <div id="s1Start" class="num">0</div>
+    </div>
+    <div class="card violet">
+      <div class="label">S1 のべアクセス数</div>
+      <div id="s1Views" class="num">0</div>
+    </div>
+  </div>
+  <!-- 下段：3枚（クリア系） -->
+  <div class="grid grid-3">
+    <div class="card emerald">
+      <div class="label">100% クリア（FREE）</div>
+      <div id="s1Clear100" class="num">0</div>
+    </div>
+    <div class="card amber">
+      <div class="label">120% クリア（FREEZE）</div>
+      <div id="s1Clear120" class="num">0</div>
+    </div>
+    <div class="card">
+      <div class="label">S1 合計クリア人数</div>
+      <div id="s1TotalClear" class="num">0</div>
+      <div id="s1Rate" class="rate">クリア率: 0%</div>
+    </div>
+  </div>
+
+  <h2>Season 2（追及チャット）</h2>
+  <div class="grid grid-3">
+    <div class="card">
+      <div class="label">S2 プレイ人数</div>
+      <div id="s2Start" class="num">0</div>
+    </div>
+    <div class="card violet">
+      <div class="label">S2 のべアクセス数</div>
+      <div id="s2Views" class="num">0</div>
+    </div>
+    <div class="card emerald">
+      <div class="label">S2 クリア人数</div>
+      <div id="s2Clear" class="num">0</div>
+      <div id="s2Rate" class="rate">クリア率: 0%</div>
+    </div>
+  </div>
+
+  <script>
+    async function loadStats() {
+      const res = await fetch("/api/stats", { cache: "no-store" });
+      const d = await res.json();
+      const s1Total = d.s1Clear100 + d.s1Clear120;
+
+      document.getElementById("s1Start").textContent = d.s1Start;
+      document.getElementById("s1Views").textContent = d.s1Views ?? 0;
+      document.getElementById("s1Clear100").textContent = d.s1Clear100;
+      document.getElementById("s1Clear120").textContent = d.s1Clear120;
+      document.getElementById("s1TotalClear").textContent = s1Total;
+
+      document.getElementById("s2Start").textContent = d.s2Start;
+      document.getElementById("s2Views").textContent = d.s2Views ?? 0;
+      document.getElementById("s2Clear").textContent = d.s2Clear;
+
+      const r1 = d.s1Start > 0 ? Math.round((s1Total / d.s1Start) * 100) : 0;
+      const r2 = d.s2Start > 0 ? Math.round((d.s2Clear / d.s2Start) * 100) : 0;
+      document.getElementById("s1Rate").textContent = `クリア率: ${r1}%`;
+      document.getElementById("s2Rate").textContent = `クリア率: ${r2}%`;
+    }
+    loadStats();
+    setInterval(loadStats, 5000);
+  </script>
+</body>
+</html>

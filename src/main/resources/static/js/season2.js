@@ -198,6 +198,26 @@ function saveState() {
   localStorage.setItem(STORAGE_KEY_S2, JSON.stringify(state));
 }
 
+// 統計カウント送信（シーズン2 プレイ開始）
+function trackS2Start() {
+  const isUnique = !localStorage.getItem("arg_s2_started");
+  fetch(`/api/stats/start?season=s2&isUnique=${isUnique}`, { method: "POST" })
+    .then(() => {
+      if (isUnique) {
+        localStorage.setItem("arg_s2_started", "true");
+      }
+    })
+    .catch(console.error);
+}
+
+// 統計カウント送信（シーズン2 クリア）
+function trackS2Clear() {
+  if (localStorage.getItem("arg_s2_cleared")) return;
+  fetch("/api/stats/clear?type=s2", { method: "POST" })
+    .then(() => localStorage.setItem("arg_s2_cleared", "true"))
+    .catch(console.error);
+}
+
 function loadState() {
   injectSeason2LiveStyles();
   const saved = localStorage.getItem(STORAGE_KEY_S2);
@@ -208,6 +228,7 @@ function loadState() {
       state = { step: "START", history: [], foundReason: null };
     }
   }
+  trackS2Start();
   renderChat();
   updateControls();
 }
@@ -384,7 +405,7 @@ function updateControls() {
       break;
 
     case "NAZO_4_MOTIVE":
-      phaseLabel.textContent = "最終謎（謎4）：犯行に及んだきっかけ";
+      phaseLabel.textContent = "最終謎：犯行に及んだきっかけ";
       hintText.textContent = "ヒント①：チャット内のリンクから学校のホームページを開こう。\nヒント②：イベント・年間行事の中から、過去のアーカイブデータがデジタル化・公開される計画名を探そう。";
       choiceContainer.classList.add("hidden");
       chatForm.classList.remove("hidden");
@@ -741,7 +762,7 @@ function evaluateUserInput(rawText, currentStep) {
           { text: "事件当時、カメラに表示されている時刻(17:00)の時の天気は「晴れ」で、近くのカフェもまだ「電気がついている時間帯」だった。\nだが、私が実際に4号館を出たのは、すでに「雪」が降り始め、カフェも閉店して消灯した後の時間だったんだ……。", delay: 1350 },
           { text: "4号館の映像の時刻だけを書き換えたせいで、その2つの矛盾から改ざんがバレてしまったのさ！", delay: 1050 },
           {
-            text: "だが、これで終わりだと思うな。\n【最終謎（謎4）】懲戒解雇された後、私は過去の不祥事を隠して別の職場に再就職した。それなのに、なぜ私が今になって危険を冒し、サーバーから過去の記録を消そうとしたのかわかるか？\n\nお前たちの学校のホームページを見てみろ。その中に、私の過去が暴かれる可能性のある「あるイベント（行事）」が載っているはずだ。そのイベント名を答えてみろ！",
+            text: "だが、これで終わりだと思うな。\n【最終謎】懲戒解雇された後、私は過去の不祥事を隠して別の職場に再就職した。それなのに、なぜ私が今になって危険を冒し、サーバーから過去の記録を消そうとしたのかわかるか？\n\nお前たちの学校のホームページを見てみろ。その中に、私の過去が暴かれる可能性のある「あるイベント（行事）」が載っているはずだ。そのイベント名を答えてみろ！",
             delay: 1450,
             link: { label: "🌐 学校のホームページを開く", url: SCHOOL_HP_URL }
           }
@@ -786,6 +807,7 @@ function evaluateUserInput(rawText, currentStep) {
     ];
 
     if (matchesAny(t, validEvents)) {
+      trackS2Clear();
       return {
         sequence: [
           { text: "……くそっ、そこまで辿り着いたか！", delay: 800 },

@@ -172,8 +172,9 @@ function loadChat() {
       };
     }
   } catch (e) { /* ignore */ }
-
+  trackS1Start();
   if (chatHistory.length === 0) {
+    
     playFirstMessages();
   } else {
     updatePhase();
@@ -186,7 +187,7 @@ function playFirstMessages() {
     { text: "……突然すまない。今、繋がっているか？", delay: 600 },
     { text: "説明している時間がなくてな。実は数日前から、この学校に潜り込んでいた私の「仲間」と急に連絡が取れなくなったんだ。\n奴が最後に残した通信には、このPDFファイルが1つ添付されていただけだった……", delay: 1100 },
     { image: FIRST_IMAGE, delay: 800 },
-    { text: "体験授業の教室の中にある「展示物」を、さりげなく観察してくれ。奴が残した暗号を解くカギがそこにあるはずだ。\n\n答えがわかったら、すぐここに送ってくれ。", delay: 1200 }
+    { text: "体験授業の教室の中にある「展示物」を見つけ観察してくれ。奴が残した暗号を解くカギがそこにあるはずだ。\n\n答えがわかったら、すぐここに送ってくれ。", delay: 1200 }
   ];
   sendBotSequence(sequence);
 }
@@ -480,7 +481,7 @@ function makeReplySteps(rawText) {
     if (progress.id && progress.cmd && progress.cmdType === "120") {
       return [
         { text: "【警告：システム凍結コマンド検知】\n……なっ！？ID「KURODA」とコマンド「HCS1968FREEZE（凍結）」をみつけたか……完敗だ。", delay: 800 },
-        { text: `くそっ……だが、まだ時間はある。\n今すぐ【${GOAL_ROOM_NAME}】へ行き、【${GOAL_DEVICE_NAME}】のHCS管理画面にID「${SHOW_ID}」とコマンド「${SHOW_CMD_120}」を入力してみろ。\nすべてが明らかになる……。`, delay: 1400 }
+        { text: `くそっ……　やられたな。\n今すぐ【${GOAL_ROOM_NAME}】へ行き、【${GOAL_DEVICE_NAME}】のHCS管理画面にID「${SHOW_ID}」とコマンド「${SHOW_CMD_120}」を入力してみろ。\nすべてが明らかになる……。（※これ以上の謎解きはないから安心して向かってくれ）`, delay: 1400 }
       ];
     }
 
@@ -496,7 +497,7 @@ function makeReplySteps(rawText) {
     // IDだけ先に送られた場合
     if (progress.id && !progress.cmd) {
       return [
-        { text: `「${SHOW_ID}」……それが奴が使っていたアカウントIDか。繋がったぞ！`, delay: 800 },
+        { text: `「${SHOW_ID}」……それがアクセスできるアカウントIDか。繋がったぞ！`, delay: 800 },
         { text: "あとは「コマンド」さえあればシステムに入れる。金庫の中の暗号文を解読してくれ。頼む、急いでくれ！", delay: 1000 }
       ];
     }
@@ -507,7 +508,6 @@ function makeReplySteps(rawText) {
         return [
           { text: "……っ！？「HCS1968FREEZE」……！？ どこでその裏コマンドを見つけた！？", delay: 900 },
           { text: "消えた協力者が私を裏切って仕掛けた罠に気づいたというのか！？", delay: 1300 },
-
           { text: "……まあいい。ログインするにはまだ「ID」が必要だ。金庫の中に書かれているアカウント名を確認しろ。", delay: 1100 }
         ];
       }
@@ -705,3 +705,17 @@ function handleChatSubmit(e) {
 window.addEventListener("DOMContentLoaded", () => {
   loadChat();
 });
+
+// ==========================================
+// 統計カウント送信（シーズン1 プレイ開始）
+// ==========================================
+function trackS1Start() {
+  const isUnique = !localStorage.getItem("arg_s1_started");
+  fetch(`/api/stats/start?season=s1&isUnique=${isUnique}`, { method: "POST" })
+    .then(() => {
+      if (isUnique) {
+        localStorage.setItem("arg_s1_started", "true");
+      }
+    })
+    .catch(console.error);
+}

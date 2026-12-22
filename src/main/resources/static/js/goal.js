@@ -35,6 +35,7 @@ function handleHcsSubmit(e) {
   // IDが "KURODA" の場合のみパスワードを判定
   if (normalizedId === "kuroda" && normalizedPw === "HCS1968FREEZE") {
     // 120%クリア（アカウント凍結・不正アクセス阻止）
+    fetch("/api/stats/clear?type=s1_120", { method: "POST" }).catch(console.error);
     errorEl.classList.add("hidden");
     document.getElementById("hcs-login-panel").classList.add("hidden");
     document.getElementById("hcs-clear-120").classList.remove("hidden");
@@ -50,6 +51,7 @@ function handleHcsSubmit(e) {
 
   } else if (normalizedId === "kuroda" && normalizedPw === "HCS1968FREE") {
     // 100%クリア（制限解放・依頼人の不正アクセス助長）
+    fetch("/api/stats/clear?type=s1_100", { method: "POST" }).catch(console.error);
     errorEl.classList.add("hidden");
     document.getElementById("hcs-login-panel").classList.add("hidden");
     document.getElementById("hcs-clear-100").classList.remove("hidden");
@@ -58,7 +60,7 @@ function handleHcsSubmit(e) {
     badge.textContent = "STATUS: SYSTEM FREE (100%)";
     badge.className = "px-3 py-1 rounded-full text-xs font-mono-tech font-bold bg-emerald-950 text-emerald-400 border border-emerald-600";
 
-    // 1分後（60,000ミリ秒後）に自動リセット
+    // 45秒後（45,000ミリ秒後）に自動リセット
     autoResetTimer = setTimeout(() => {
       resetHcs();
     }, 45000);
