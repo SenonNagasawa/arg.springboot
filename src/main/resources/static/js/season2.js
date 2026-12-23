@@ -43,6 +43,10 @@ let state = {
 
 let isCriminalTyping = false;
 
+// 証拠写真スライドショー用
+let evidenceList = [];
+let currentEvidenceIndex = 0;
+
 // ==========================================
 // リアルタイム演出用CSSの自動注入（既読・入力中アニメ・アイコン変化）
 // ==========================================
@@ -133,6 +137,37 @@ function injectSeason2LiveStyles() {
       0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
       30% { transform: translateY(-4px); opacity: 1; }
     }
+    /* 画像モーダル スライド用スタイル */
+    .modal-counter {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-left: 10px;
+    }
+    .modal-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(15, 23, 42, 0.75);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      font-size: 2rem;
+      line-height: 1;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      cursor: pointer;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+    .modal-nav-btn:hover {
+      background: rgba(56, 189, 248, 0.4);
+    }
+    .modal-nav-btn.left { left: 10px; }
+    .modal-nav-btn.right { right: 10px; }
+    .modal-nav-btn.hidden { display: none; }
   `;
   document.head.appendChild(style);
 }
@@ -141,25 +176,7 @@ function injectSeason2LiveStyles() {
 // 進行度に応じた相手（KURODA）の名前・アイコン変化
 // ==========================================
 function getCriminalIdentity() {
-  switch (state.step) {
-    case "COMPLETE":
-      return { name: "KURODA（観念・自白）", avatar: "!", cornered: true };
-
-    case "NAZO_3_1":
-    case "NAZO_3_2":
-    case "NAZO_4_MOTIVE":
-      return { name: "KURODA（元職員・動揺）", avatar: "K", cornered: true };
-
-    case "CHOICE_1":
-    case "CHOICE_2":
-    case "NAZO_1":
-    case "CHOICE_3":
-    case "NAZO_2_FIRE":
-      return { name: "依頼人（KURODA）", avatar: "K", cornered: false };
-
-    default:
-      return { name: "依頼人（KURODA）", avatar: "?", cornered: false };
-  }
+  return { name: "依頼人（KURODA）", avatar: "?", cornered: false };
 }
 
 function getCurrentTimeStr() {
@@ -697,7 +714,7 @@ function evaluateUserInput(rawText, currentStep) {
   // ------------------------------------------
   if (currentStep === "NAZO_3_1") {
     const isWeatherMatch = matchesAny(t, ["雪", "ゆき", "yuki", "晴れ", "はれ", "hare", "天気", "てんき", "天候"]);
-    const isCafeMatch = matchesAny(t, ["電気", "でんき", "denki", "カフェ", "かふぇ", "kafe", "cafe", "消灯", "しょうとう", "明かり", "あかり", "営業時間", "閉店"]);
+    const isCafeMatch = matchesAny(t, ["電気", "でんき", "denki", "カフェ", "かふぇ", "kafe", "cafe", "消灯", "しょうとう", "明かり", "あかり", "営業時間", "閉店","喫茶"]);
 
     if (isWeatherMatch) {
       state.foundReason = "weather";
@@ -843,13 +860,16 @@ function evaluateUserInput(rawText, currentStep) {
 }
 
 // ==========================================
-// チャット描画＆画像モーダル制御
+// チャット描画＆画像モーダル制御（スライドショー対応）
+// ==========================================
+// ==========================================
+// チャット描画＆画像モーダル制御（グループ別スライドショー対応）
 // ==========================================
 function renderChat() {
   const container = document.getElementById("chat-messages");
   container.innerHTML = "";
 
-  state.history.forEach((msg) => {
+  state.history.forEach((msg, msgIndex) => {
     const wrapper = document.createElement("div");
     wrapper.className = `message-wrapper ${msg.sender}`;
 
@@ -866,8 +886,8 @@ function renderChat() {
       if (msg.images && msg.images.length > 0) {
         const singleClass = msg.images.length === 1 ? "single" : "";
         imagesHtml = `<div class="evidence-grid ${singleClass}">` +
-          msg.images.map(img => `
-            <div onclick="openImageModal('${escapeHtml(img.title)}', '${img.url}')" class="evidence-card">
+          msg.images.map((img, imgIndex) => `
+            <div onclick="openImageModal(${msgIndex}, ${imgIndex})" class="evidence-card">
               <img src="${img.url}" alt="${escapeHtml(img.title)}" class="evidence-thumb" />
               <div class="evidence-caption">🔍 ${escapeHtml(img.title)}</div>
             </div>
@@ -903,10 +923,40 @@ function renderChat() {
   container.scrollTop = container.scrollHeight;
 }
 
-function openImageModal(title, url) {
-  document.getElementById("modal-title").textContent = title;
-  document.getElementById("modal-img").src = url;
+function openImageModal(msgIndex, imgIndex) {
+  const msg = state.history[msgIndex];
+  if (!msg || !msg.images || msg.images.length === 0) return;
+
+  // クリックされたメッセージ内の写真だけをスライド対象にする
+  evidenceList = msg.images.map(img => ({ title: img.title, url: img.url }));
+  currentEvidenceIndex = imgIndex;
+
+  updateModalView();
   document.getElementById("image-modal").classList.remove("hidden");
+}
+
+function updateModalView() {
+  if (evidenceList.length === 0) return;
+  const item = evidenceList[currentEvidenceIndex];
+  document.getElementById("modal-title").textContent = item.title;
+  document.getElementById("modal-img").src = item.url;
+
+  const counterEl = document.getElementById("modal-counter");
+  if (counterEl) {
+    counterEl.textContent = evidenceList.length > 1 ? `(${currentEvidenceIndex + 1} / ${evidenceList.length})` : "";
+  }
+
+  const isSingle = evidenceList.length <= 1;
+  const prevBtn = document.getElementById("modal-prev-btn");
+  const nextBtn = document.getElementById("modal-next-btn");
+  if (prevBtn) prevBtn.classList.toggle("hidden", isSingle);
+  if (nextBtn) nextBtn.classList.toggle("hidden", isSingle);
+}
+
+function changeModalImage(step) {
+  if (evidenceList.length <= 1) return;
+  currentEvidenceIndex = (currentEvidenceIndex + step + evidenceList.length) % evidenceList.length;
+  updateModalView();
 }
 
 function closeImageModal() {
@@ -922,7 +972,29 @@ function escapeHtml(str) {
     .replace(/'/g, "&#039;");
 }
 
-// 初期化
+// 初期化＆スワイプ・キーボード操作の登録
 window.addEventListener("DOMContentLoaded", () => {
   loadState();
+
+  const modalImg = document.getElementById("modal-img");
+  if (modalImg) {
+    let modalTouchStartX = 0;
+    modalImg.addEventListener("touchstart", (e) => {
+      modalTouchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    modalImg.addEventListener("touchend", (e) => {
+      const diff = e.changedTouches[0].screenX - modalTouchStartX;
+      if (diff > 50) changeModalImage(-1);  // 右スワイプ → 前へ
+      if (diff < -50) changeModalImage(1);  // 左スワイプ → 次へ
+    }, { passive: true });
+  }
+
+  document.addEventListener("keydown", (e) => {
+    const modal = document.getElementById("image-modal");
+    if (!modal || modal.classList.contains("hidden")) return;
+    if (e.key === "ArrowLeft") changeModalImage(-1);
+    if (e.key === "ArrowRight") changeModalImage(1);
+    if (e.key === "Escape") closeImageModal();
+  });
 });

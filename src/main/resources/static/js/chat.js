@@ -138,15 +138,6 @@ function injectLiveChatStyles() {
 // キャラクター状態（進行度で名前・アイコンが変化）
 // ==========================================
 function getClientIdentity() {
-  if (progress.cmdType === "120") {
-    return { name: "KURODA（動揺中）", avatar: "!", alert: true };
-  }
-  if (progress.id) {
-    return { name: "依頼人（ID: KURODA確認済）", avatar: "K", alert: false };
-  }
-  if (progress.room) {
-    return { name: "依頼人（匿名回線・接続中）", avatar: "?", alert: false };
-  }
   return { name: "Unknown", avatar: "U", alert: false };
 }
 

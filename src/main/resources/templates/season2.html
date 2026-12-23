@@ -63,15 +63,31 @@
   </main>
 
   <div id="image-modal" onclick="closeImageModal()" class="modal-overlay hidden">
-    <div class="modal-window" onclick="event.stopPropagation()">
-      <div class="modal-header">
+  <div class="modal-window" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div>
         <span id="modal-title" class="modal-title">EVIDENCE VIEWER</span>
-        <button type="button" onclick="closeImageModal()" class="modal-close-btn">✕ 閉じる</button>
+        <span id="modal-counter" class="modal-counter"></span>
       </div>
-      <div class="modal-body">
-        <img id="modal-img" src="" alt="拡大画像" class="modal-img" />
-      </div>
+      <button type="button" onclick="closeImageModal()" class="modal-close-btn">✕ 閉じる</button>
     </div>
+    <div class="modal-body" style="position: relative; display: flex; align-items: center; justify-content: center;">
+      <button type="button" id="modal-prev-btn" onclick="changeModalImage(-1)" class="modal-nav-btn left">‹</button>
+      <img id="modal-img" src="" alt="拡大画像" class="modal-img" />
+      <button type="button" id="modal-next-btn" onclick="changeModalImage(1)" class="modal-nav-btn right">›</button>
+    </div>
+  </div>
+</div>
+  <div id="photo-modal" class="photo-modal" style="display: none;">
+    <button id="photo-close" class="photo-close">×</button>
+
+    <div class="photo-modal-content">
+      <button id="photo-prev" class="photo-nav">‹</button>
+      <img id="photo-modal-img" src="" alt="拡大写真" />
+      <button id="photo-next" class="photo-nav">›</button>
+    </div>
+
+    <div id="photo-counter" class="photo-counter">1 / 1</div>
   </div>
 
   <script th:src="@{/js/season2.js}" src="/js/season2.js"></script>
